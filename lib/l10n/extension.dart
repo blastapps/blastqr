@@ -12,5 +12,6 @@ const languageNames = {
   'en': 'English',
   'es': 'Español',
   'ko': '한국어',
+  'pt': 'Português (Brasil)',
   'ru': 'Русский',
 };
