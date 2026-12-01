@@ -5,8 +5,10 @@ import 'package:blast_qr/app_settings.dart';
 import 'package:blast_qr/color_scheme.dart';
 import 'package:blast_qr/extensions/string_extension.dart';
 import 'package:blast_qr/features/scan/scan_camera.dart';
+import 'package:blast_qr/features/settings/debug_page.dart';
 import 'package:blast_qr/features/settings/widgets/setting_group_title.dart';
 import 'package:blast_qr/l10n/extension.dart';
+import 'package:blast_qr/platform_support.dart';
 import 'package:blast_qr/widgets/bottom_sheets.dart';
 import 'package:blast_qr/widgets/circle_button.dart';
 import 'package:camera/camera.dart';
@@ -196,6 +198,20 @@ class _ReceivingSettingsPageState extends State<ReceivingSettingsPage> {
               );
             },
           ),
+          if (canScanWithCamera) ...[
+            SettingGroupTitle(title: context.l10n.debug),
+            ListTile(
+              leading: HugeIcon(
+                icon: HugeIcons.strokeRoundedBug02,
+                color: context.color.onSurface,
+              ),
+              title: Text(context.l10n.debug),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              onTap: () => Navigator.of(
+                context,
+              ).push(MaterialPageRoute(builder: (_) => const DebugPage())),
+            ),
+          ],
         ],
       ),
     );
