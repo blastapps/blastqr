@@ -1,7 +1,26 @@
 import 'package:flutter/material.dart';
 
 class FileType {
-  static const documentExtensions = ['pdf', 'docx', 'doc', 'odt', 'hwp'];
+  static const documentExtensions = [
+    'pdf',
+    'docx',
+    'doc',
+    'odt',
+    'hwp',
+    'rtf',
+    'txt',
+    'md',
+    'pages',
+    'ppt',
+    'pptx',
+    'odp',
+    'key',
+    'xls',
+    'xlsx',
+    'ods',
+    'csv',
+    'numbers',
+  ];
 
   final String? mimeType;
   final String extension;
