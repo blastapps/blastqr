@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:blast_qr/acoustic_ack_listener.dart';
 import 'package:blast_qr/app_preferences.dart';
 import 'package:blast_qr/app_settings.dart';
@@ -257,6 +259,21 @@ class _SendSettingsPageState extends State<SendSettingsPage> {
                 );
               },
             ),
+          if (!Platform.isLinux) ...[
+            SettingGroupTitle(title: context.l10n.screen_brightness_section),
+            Consumer<AppSettings>(
+              builder: (context, state, child) {
+                return SwitchListTile.adaptive(
+                  contentPadding: const EdgeInsetsDirectional.only(start: 16),
+                  title: Text(context.l10n.boost_brightness),
+                  subtitle: Text(context.l10n.boost_brightness_subtitle),
+                  value: state.boostBrightness,
+                  activeTrackColor: context.color.primary,
+                  onChanged: state.updateBoostBrightness,
+                );
+              },
+            ),
+          ],
         ],
       ),
     );

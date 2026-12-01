@@ -232,5 +232,8 @@
   "stop_sending": "전송을 중지할까요?",
   "stop_sending_msg": "받는 쪽에 아직 파일 전체가 전달되지 않았습니다.",
   "stop": "중지",
-  "keep_sending": "계속 보내기"
+  "keep_sending": "계속 보내기",
+  "screen_brightness_section": "화면 밝기",
+  "boost_brightness": "밝기 높이기",
+  "boost_brightness_subtitle": "QR 코드를 보여주는 동안 화면을 더 밝게 합니다"
 }

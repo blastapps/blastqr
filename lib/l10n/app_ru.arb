@@ -295,5 +295,8 @@
   "stop_sending": "Прекратить отправку?",
   "stop_sending_msg": "Получатель пока не имеет полный файл.",
   "stop": "Останавить",
-  "keep_sending": "Продолжать отправлять"
+  "keep_sending": "Продолжать отправлять",
+  "screen_brightness_section": "Яркость экрана",
+  "boost_brightness": "Повышать яркость",
+  "boost_brightness_subtitle": "Делает экран ярче во время показа QR-кодов"
 }

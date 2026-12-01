@@ -287,5 +287,8 @@
   "stop_sending": "إيقاف الإرسال؟",
   "stop_sending_msg": "لم يستلم المستقبِل الملف كاملًا بعد.",
   "stop": "إيقاف",
-  "keep_sending": "متابعة الإرسال"
+  "keep_sending": "متابعة الإرسال",
+  "screen_brightness_section": "سطوع الشاشة",
+  "boost_brightness": "زيادة السطوع",
+  "boost_brightness_subtitle": "يجعل الشاشة أكثر سطوعًا أثناء عرض رموز QR"
 }

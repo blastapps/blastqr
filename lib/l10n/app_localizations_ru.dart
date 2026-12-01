@@ -822,4 +822,14 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get keep_sending => 'Продолжать отправлять';
+
+  @override
+  String get screen_brightness_section => 'Яркость экрана';
+
+  @override
+  String get boost_brightness => 'Повышать яркость';
+
+  @override
+  String get boost_brightness_subtitle =>
+      'Делает экран ярче во время показа QR-кодов';
 }

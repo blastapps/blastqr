@@ -53,6 +53,7 @@ class AppPreferences {
   static bool? _compressMediaByDefault;
   static VideoQuality? _videoQuality;
   static bool? _showInFilesApp;
+  static bool? _boostBrightness;
 
   static Locale? get locale => _localeId == null ? null : Locale(_localeId!);
   static ThemeMode get theme => _theme ?? ThemeMode.system;
@@ -83,6 +84,7 @@ class AppPreferences {
   static bool get compressMediaByDefault => _compressMediaByDefault ?? true;
   static VideoQuality get videoQuality => _videoQuality ?? defaultVideoQuality;
   static bool get showInFilesApp => _showInFilesApp ?? false;
+  static bool get boostBrightness => _boostBrightness ?? true;
 
   static Future<void> setLocale(String? localeId) async {
     if (localeId == null) {
@@ -235,6 +237,12 @@ class AppPreferences {
     _compressMediaByDefault = value;
   }
 
+  static Future<void> setBoostBrightness(bool value) async {
+    SharedPreferences sp = await SharedPreferences.getInstance();
+    sp.setBool('boostBrightness', value);
+    _boostBrightness = value;
+  }
+
   static Future<void> setVideoQuality(VideoQuality value) async {
     SharedPreferences sp = await SharedPreferences.getInstance();
     sp.setString('videoQuality', value.name);
@@ -278,6 +286,7 @@ class AppPreferences {
     _maxCodes = sp.getInt('maxCodes') ?? defaultMaxCodes;
     _hasSeenMicPrompt = sp.getBool('hasSeenMicPrompt') ?? false;
     _compressMediaByDefault = sp.getBool(_compressMediaKey) ?? true;
+    _boostBrightness = sp.getBool('boostBrightness') ?? true;
     _videoQuality =
         VideoQuality.values.asNameMap()[sp.getString('videoQuality')] ??
         defaultVideoQuality;

@@ -795,4 +795,13 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get keep_sending => '계속 보내기';
+
+  @override
+  String get screen_brightness_section => '화면 밝기';
+
+  @override
+  String get boost_brightness => '밝기 높이기';
+
+  @override
+  String get boost_brightness_subtitle => 'QR 코드를 보여주는 동안 화면을 더 밝게 합니다';
 }

@@ -232,5 +232,8 @@
   "stop_sending": "¿Dejar de enviar?",
   "stop_sending_msg": "El receptor aún no tiene todo el archivo.",
   "stop": "Detener",
-  "keep_sending": "Seguir enviando"
+  "keep_sending": "Seguir enviando",
+  "screen_brightness_section": "Brillo de pantalla",
+  "boost_brightness": "Aumentar brillo",
+  "boost_brightness_subtitle": "Hace la pantalla más brillante mientras muestra códigos QR"
 }

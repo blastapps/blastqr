@@ -1493,6 +1493,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep sending'**
   String get keep_sending;
+
+  /// No description provided for @screen_brightness_section.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen brightness'**
+  String get screen_brightness_section;
+
+  /// No description provided for @boost_brightness.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost brightness'**
+  String get boost_brightness;
+
+  /// No description provided for @boost_brightness_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Makes the screen brighter while showing QR codes'**
+  String get boost_brightness_subtitle;
 }
 
 class _AppLocalizationsDelegate

@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:provider/provider.dart';
+import 'package:screen_brightness/screen_brightness.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:window_manager/window_manager.dart';
 
@@ -100,6 +101,24 @@ class _QrPageState extends State<QrPage> with WindowListener {
     super.initState();
     if (isDesktopOS) windowManager.addListener(this);
     WakelockPlus.enable();
+    _raiseBrightness();
+  }
+
+  bool _disposed = false;
+
+  Future<void> _raiseBrightness() async {
+    if (!context.read<AppSettings>().boostBrightness) return;
+    try {
+      final brightness = ScreenBrightness.instance;
+      final current = await brightness.application;
+      if (_disposed) return;
+      await brightness.setApplicationScreenBrightness(
+        (current + 0.25).clamp(0.0, 1.0),
+      );
+      if (_disposed) await brightness.resetApplicationScreenBrightness();
+    } catch (_) {
+      // Not supported on this platform (e.g. Linux).
+    }
   }
 
   @override
@@ -111,6 +130,10 @@ class _QrPageState extends State<QrPage> with WindowListener {
     _acousticSub?.cancel();
     _acousticListener?.dispose();
     WakelockPlus.disable();
+    _disposed = true;
+    ScreenBrightness.instance.resetApplicationScreenBrightness().catchError(
+      (_) {},
+    );
     super.dispose();
   }
 

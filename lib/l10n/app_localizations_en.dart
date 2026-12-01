@@ -818,4 +818,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get keep_sending => 'Keep sending';
+
+  @override
+  String get screen_brightness_section => 'Screen brightness';
+
+  @override
+  String get boost_brightness => 'Boost brightness';
+
+  @override
+  String get boost_brightness_subtitle =>
+      'Makes the screen brighter while showing QR codes';
 }

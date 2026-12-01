@@ -297,5 +297,8 @@
   "stop_sending": "Parar a transferência?",
   "stop_sending_msg": "O destinatário ainda não recebeu esse arquivo na íntegra.",
   "stop": "Parar",
-  "keep_sending": "Continua enviando"
+  "keep_sending": "Continua enviando",
+  "screen_brightness_section": "Brilho da tela",
+  "boost_brightness": "Aumentar brilho",
+  "boost_brightness_subtitle": "Deixa a tela mais brilhante enquanto mostra códigos QR"
 }

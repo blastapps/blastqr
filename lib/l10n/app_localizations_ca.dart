@@ -825,4 +825,14 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get keep_sending => 'Continua enviant';
+
+  @override
+  String get screen_brightness_section => 'Brillantor de pantalla';
+
+  @override
+  String get boost_brightness => 'Augmenta la brillantor';
+
+  @override
+  String get boost_brightness_subtitle =>
+      'Fa la pantalla més brillant mentre mostra codis QR';
 }

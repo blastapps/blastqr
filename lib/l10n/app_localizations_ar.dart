@@ -834,4 +834,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get keep_sending => 'متابعة الإرسال';
+
+  @override
+  String get screen_brightness_section => 'سطوع الشاشة';
+
+  @override
+  String get boost_brightness => 'زيادة السطوع';
+
+  @override
+  String get boost_brightness_subtitle =>
+      'يجعل الشاشة أكثر سطوعًا أثناء عرض رموز QR';
 }

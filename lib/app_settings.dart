@@ -34,6 +34,7 @@ class AppSettings extends ChangeNotifier {
   bool compressMediaByDefault;
   VideoQuality videoQuality;
   bool showInFilesApp;
+  bool boostBrightness;
 
   AppSettings()
     : locale = AppPreferences.locale,
@@ -55,7 +56,8 @@ class AppSettings extends ChangeNotifier {
       hasSeenMicPrompt = AppPreferences.hasSeenMicPrompt,
       compressMediaByDefault = AppPreferences.compressMediaByDefault,
       videoQuality = AppPreferences.videoQuality,
-      showInFilesApp = AppPreferences.showInFilesApp;
+      showInFilesApp = AppPreferences.showInFilesApp,
+      boostBrightness = AppPreferences.boostBrightness;
 
   void updateLocale(String? localeId) {
     log('Setting locale to $localeId');
@@ -169,6 +171,12 @@ class AppSettings extends ChangeNotifier {
   void updateVideoQuality(VideoQuality value) {
     AppPreferences.setVideoQuality(value);
     videoQuality = value;
+    notifyListeners();
+  }
+
+  void updateBoostBrightness(bool value) {
+    AppPreferences.setBoostBrightness(value);
+    boostBrightness = value;
     notifyListeners();
   }
 

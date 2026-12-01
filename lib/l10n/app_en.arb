@@ -297,5 +297,8 @@
   "stop_sending": "Stop sending?",
   "stop_sending_msg": "The receiver doesn't have the whole file yet.",
   "stop": "Stop",
-  "keep_sending": "Keep sending"
+  "keep_sending": "Keep sending",
+  "screen_brightness_section": "Screen brightness",
+  "boost_brightness": "Boost brightness",
+  "boost_brightness_subtitle": "Makes the screen brighter while showing QR codes"
 }
