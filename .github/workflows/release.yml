@@ -595,8 +595,6 @@ jobs:
                   ("Flatpak arm64", app("linux-arm64.flatpak")),
                   ("AppImage x64", app("linux-x64.AppImage")),
                   ("AppImage arm64", app("linux-arm64.AppImage")),
-                  ("Tarball x64", app("linux-x64.tar.gz")),
-                  ("Tarball arm64", app("linux-arm64.tar.gz")),
               ), links(
                   ("x64", cli("x86_64-unknown-linux-musl.tar.gz")),
                   ("arm64", cli("aarch64-unknown-linux-musl.tar.gz")),
