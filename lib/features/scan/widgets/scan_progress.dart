@@ -133,16 +133,16 @@ class _ScanProgressWidgetState extends State<ScanProgressWidget> {
                                   Text(
                                     widget.progress > 1
                                         ? context.l10n.keep_scanning_msg
-                                        : widget.info,
+                                        : '${widget.speed.toStringAsFixed(1)}kB/s',
                                     textAlign: TextAlign.end,
                                     style: pixelTextStyle.copyWith(
-                                      fontSize: 18,
+                                      fontSize: 28,
                                       color: context.color.onSurface,
                                       height: 1,
                                     ),
                                   ),
                                   Text(
-                                    '${widget.chunkCount} | ${widget.speed.toStringAsFixed(1)}kB/s',
+                                    '${widget.chunkCount} | ${widget.info}',
                                     style: TextStyle(
                                       color: context.color.onSurface,
                                     ),
