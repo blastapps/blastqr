@@ -215,6 +215,55 @@ jobs:
           artifact-name: flatpak-${{ matrix.arch }}
           cache-key: flatpak-builder-${{ matrix.arch }}
 
+  # GTK and GStreamer come from the host, like the tarball.
+  appimage:
+    needs: build
+    strategy:
+      matrix:
+        include:
+          - arch: x64
+            appimage-arch: x86_64
+            runner: ubuntu-24.04
+          - arch: arm64
+            appimage-arch: aarch64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          name: linux-${{ matrix.arch }}
+          path: tarball
+
+      - name: Build AppImage
+        env:
+          ARCH: ${{ matrix.appimage-arch }}
+          APPIMAGE_EXTRACT_AND_RUN: 1
+        run: |
+          id=dev.blastapps.blastqr
+          tar -xzf tarball/*.tar.gz
+          mv blastqr AppDir
+          cat > AppDir/AppRun <<'EOF'
+          #!/bin/sh
+          here="$(dirname "$(readlink -f "$0")")"
+          exec "$here/blastQR" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+          cp linux/packaging/$id.desktop linux/packaging/$id.png AppDir/
+          ln -s $id.png AppDir/.DirIcon
+
+          wget -q https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-$ARCH.AppImage
+          chmod +x appimagetool-$ARCH.AppImage
+          name=$(basename tarball/*.tar.gz .tar.gz)
+          ./appimagetool-$ARCH.AppImage --no-appstream AppDir "$name.AppImage"
+          echo "APPIMAGE=$name.AppImage" >> "$GITHUB_ENV"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: appimage-${{ matrix.arch }}
+          path: ${{ env.APPIMAGE }}
+
   cli:
     needs: test
     if: ${{ !inputs.platform || inputs.platform == 'all' || inputs.platform == 'cli' }}
@@ -422,22 +471,18 @@ jobs:
           # exe so the app runs on PCs without it installed.
           cp /c/Windows/System32/{msvcp140,vcruntime140,vcruntime140_1}.dll $bundle/
           name="blastqr-${GITHUB_REF_NAME//\//-}-windows-x64"
-          (cd $bundle && 7z a "$GITHUB_WORKSPACE/$name.zip" . >/dev/null)
-
           iscc="/c/Program Files (x86)/Inno Setup 6/ISCC.exe"
           [ -f "$iscc" ] || choco install innosetup -y --no-progress >/dev/null
           version=$(grep '^version:' pubspec.yaml | sed 's/version: *//; s/+.*//')
           "$iscc" /Q "/DAppVersion=$version" "/DBuildDir=$(cygpath -w "$PWD/$bundle")" \
             "/DOutputName=$name-setup" "/O$(cygpath -w "$GITHUB_WORKSPACE")" \
             windows/packaging/blastqr.iss
-          ls -l "$name.zip" "$name-setup.exe"
+          ls -l "$name-setup.exe"
 
       - uses: actions/upload-artifact@v7
         with:
           name: windows-x64
-          path: |
-            blastqr-*-windows-x64.zip
-            blastqr-*-windows-x64-setup.exe
+          path: blastqr-*-windows-x64-setup.exe
 
   # Unsigned DMG for direct download; the App Store build comes from Xcode Cloud.
   macos:
@@ -492,7 +537,7 @@ jobs:
   # Publish whatever built, even if some platforms failed.
   release:
     if: ${{ !cancelled() && needs.test.result == 'success' && startsWith(github.ref, 'refs/tags/') }}
-    needs: [test, build, flatpak, cli, android, windows, macos]
+    needs: [test, build, flatpak, appimage, cli, android, windows, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -548,16 +593,15 @@ jobs:
               ("Linux", links(
                   ("Flatpak x64", app("linux-x64.flatpak")),
                   ("Flatpak arm64", app("linux-arm64.flatpak")),
+                  ("AppImage x64", app("linux-x64.AppImage")),
+                  ("AppImage arm64", app("linux-arm64.AppImage")),
                   ("Tarball x64", app("linux-x64.tar.gz")),
                   ("Tarball arm64", app("linux-arm64.tar.gz")),
               ), links(
                   ("x64", cli("x86_64-unknown-linux-musl.tar.gz")),
                   ("arm64", cli("aarch64-unknown-linux-musl.tar.gz")),
               )),
-              ("Windows", links(
-                  ("Installer", app("windows-x64-setup.exe")),
-                  ("Portable zip", app("windows-x64.zip")),
-              ), links(
+              ("Windows", links(("Installer", app("windows-x64-setup.exe"))), links(
                   ("x64", cli("x86_64-pc-windows-msvc.zip")),
                   ("arm64", cli("aarch64-pc-windows-msvc.zip")),
               )),
@@ -594,6 +638,7 @@ jobs:
             dist/*.tar.gz
             dist/*.zip
             dist/*.flatpak
+            dist/*.AppImage
             dist/*.apk
             dist/*.exe
             dist/*.dmg
