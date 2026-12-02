@@ -1,0 +1,5 @@
+- Added Portuguese (Brasil) translation thanks to a user contribution!
+- Screen brightness boost while displaying QR codes (can be disabled in Settings > Sending)
+- Progress UI shows speed in bigger font now
+- Debug setting moved to Settings > Receiving > Debug
+
