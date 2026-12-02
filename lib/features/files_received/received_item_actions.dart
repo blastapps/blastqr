@@ -56,7 +56,10 @@ mixin ReceivedItemActions<T extends StatefulWidget> on State<T> {
               ? () => _onTapShowInFileManager(file.file)
               : null,
           onSave: Platform.isAndroid
-              ? () => _trySaveToDownloads(file.file)
+              ? () {
+                  Navigator.of(context).pop();
+                  _saveToDownloads([file.file]);
+                }
               : Platform.isIOS
               ? () {
                   Navigator.of(context).pop();
@@ -174,7 +177,7 @@ mixin ReceivedItemActions<T extends StatefulWidget> on State<T> {
             ListTile(
               onTap: () {
                 Navigator.of(context).pop();
-                _saveAllToDownloads(files);
+                _saveToDownloads([for (final f in files) f.file]);
               },
               leading: HugeIcon(
                 icon: HugeIcons.strokeRoundedDownload01,
@@ -222,19 +225,17 @@ mixin ReceivedItemActions<T extends StatefulWidget> on State<T> {
     sendFiles(context, files, options);
   }
 
-  Future<void> _saveAllToDownloads(List<FileWrapper> files) async {
-    int saved = 0;
-    for (final f in files) {
-      try {
-        await saveToDownloads(f.file);
-        saved++;
-      } catch (_) {}
-    }
-    if (mounted) {
-      selection.clear();
+  Future<void> _saveToDownloads(List<File> files) async {
+    try {
+      final saved = await saveToDownloads(files);
+      if (!mounted || saved.isEmpty) return;
       _showSnackBar(
-        '${context.l10n.saved_to(androidDownloadsPath)} ($saved/${files.length})',
+        saved.length == 1
+            ? context.l10n.saved_to(saved.single)
+            : context.l10n.files_saved(saved.length),
       );
+    } catch (error) {
+      if (mounted) _showError(error);
     }
   }
 
@@ -244,21 +245,6 @@ mixin ReceivedItemActions<T extends StatefulWidget> on State<T> {
       if (mounted && saved > 0) _showSnackBar(context.l10n.files_saved(saved));
     } catch (error) {
       if (mounted) _showError(error);
-    }
-  }
-
-  void _trySaveToDownloads(File file) async {
-    try {
-      final path = await saveToDownloads(file);
-      if (mounted) {
-        Navigator.of(context).pop();
-        _showSnackBar(context.l10n.saved_to(path));
-      }
-    } catch (error) {
-      if (mounted) {
-        Navigator.of(context).pop();
-        _showError(error);
-      }
     }
   }
 
