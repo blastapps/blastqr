@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:blast_qr/file_name_utils.dart';
 import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
@@ -62,4 +63,18 @@ Future<void> _delete(FileSystemEntity entity) async {
   try {
     await entity.delete(recursive: true);
   } on FileSystemException catch (_) {}
+}
+
+Future<File> writeSharedText(String text, Directory dir) async {
+  final firstLine = text.trim().split('\n').first;
+  var name = firstLine.replaceAll(RegExp(r'[^\w\- ]'), '').trim();
+  if (name.length > 40) name = name.substring(0, 40).trim();
+  if (name.isEmpty) name = 'text';
+  final fileName = uniqueFileName(
+    '$name.txt',
+    (candidate) => File('${dir.path}/$candidate').existsSync(),
+  );
+  final file = File('${dir.path}/$fileName');
+  await file.writeAsString(text);
+  return file;
 }

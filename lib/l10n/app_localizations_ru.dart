@@ -485,7 +485,7 @@ class AppLocalizationsRu extends AppLocalizations {
       'Это сообщение было отправлено с помощью более старой версии blastQR. Попросите отправителя обновить приложение.';
 
   @override
-  String get send_encrypted => 'Отправка зашифрованного паролем файла';
+  String get send_encrypted => 'Отправить с паролем';
 
   @override
   String get receiving_encrypted => 'Получение зашифрованного файла...';
@@ -832,4 +832,23 @@ class AppLocalizationsRu extends AppLocalizations {
   @override
   String get boost_brightness_subtitle =>
       'Делает экран ярче во время показа QR-кодов';
+
+  @override
+  String get send_text => 'Отправить текст';
+
+  @override
+  String get paste => 'Вставить';
+
+  @override
+  String get send_clipboard => 'Отправить буфер обмена';
+
+  @override
+  String get clipboard_empty => 'Буфер обмена пуст';
+
+  @override
+  String get clipboard_empty_msg =>
+      'Скопируйте текст или изображение, чтобы отправить его.';
+
+  @override
+  String get type_or_paste_text => 'Введите или вставьте текст';
 }

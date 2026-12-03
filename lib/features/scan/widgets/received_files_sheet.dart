@@ -1,12 +1,17 @@
+import 'dart:io';
+
 import 'package:blast_qr/color_scheme.dart';
 import 'package:blast_qr/file_badge_count.dart';
 import 'package:blast_qr/l10n/extension.dart';
 import 'package:blast_qr/model/file_wrapper.dart';
 import 'package:blast_qr/widgets/bottom_sheets.dart';
+import 'package:blast_qr/widgets/centered_with_trailing.dart';
 import 'package:blast_qr/widgets/file_preview.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:open_file/open_file.dart';
+import 'package:pasteboard/pasteboard.dart';
 import 'package:provider/provider.dart';
 
 /// Completes with true if the user discarded the files.
@@ -41,6 +46,24 @@ class _ReceivedFilesSheet extends StatelessWidget {
   final List<FileWrapper> files;
   final TextEditingController renameController;
   final bool encrypted;
+
+  bool get _showCopyButton =>
+      files.length == 1 &&
+      files.first.size < 512 * 1024 &&
+      (files.first.type.isPlainText ||
+          _copyableImages.contains(files.first.type.mimeType));
+
+  /// What pasteboard can decode when writing an image: Android's
+  /// BitmapFactory and GDI+ on Windows. It can't write images on Linux.
+  static Set<String> get _copyableImages => Platform.isLinux
+      ? const {}
+      : {
+          'image/png',
+          'image/jpeg',
+          'image/gif',
+          'image/bmp',
+          if (!Platform.isWindows) 'image/webp',
+        };
 
   void _open(BuildContext context, FileWrapper file) {
     try {
@@ -92,24 +115,27 @@ class _ReceivedFilesSheet extends StatelessWidget {
             child: Text(context.l10n.files_count(files.length)),
           ),
         ] else ...[
-          GestureDetector(
-            onTap: () => _open(context, file),
-            child: Container(
-              width: 150,
-              height: 150,
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withAlpha(60),
-                    spreadRadius: 0,
-                    blurRadius: 1,
-                    offset: const Offset(0, 2),
-                  ),
-                ],
-                borderRadius: BorderRadius.circular(12),
+          CenteredWithTrailing(
+            trailing: _showCopyButton ? _CopyButton(file: files.first) : null,
+            child: GestureDetector(
+              onTap: () => _open(context, file),
+              child: Container(
+                width: 128,
+                height: 128,
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withAlpha(60),
+                      spreadRadius: 0,
+                      blurRadius: 1,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: file.buildThumbnail(context, size: 128),
               ),
-              child: file.buildThumbnail(context, size: 150),
             ),
           ),
           Padding(
@@ -165,5 +191,65 @@ class _ReceivedFilesSheet extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+class _CopyButton extends StatefulWidget {
+  const _CopyButton({required this.file});
+
+  final FileWrapper file;
+  @override
+  State<_CopyButton> createState() => _CopyButtonState();
+}
+
+class _CopyButtonState extends State<_CopyButton> {
+  bool _copied = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(72, 80),
+        maximumSize: const Size(112, 80),
+      ),
+      onPressed: _copyToClipboard,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: _copied
+            ? [
+                const HugeIcon(
+                  icon: HugeIcons.strokeRoundedCheckmarkCircle02,
+                  size: 32,
+                  color: Color.fromARGB(255, 0, 135, 5),
+                ),
+              ]
+            : [
+                const HugeIcon(icon: HugeIcons.strokeRoundedClipboardCopy),
+                Text(context.l10n.copy),
+              ],
+      ),
+    );
+  }
+
+  Future<void> _copyToClipboard() async {
+    final file = widget.file.file;
+    final type = widget.file.type;
+    try {
+      if (type.isPlainText) {
+        final content = await file.readAsString();
+        await Clipboard.setData(ClipboardData(text: content));
+      } else if (type.isImage) {
+        await Pasteboard.writeImage(await file.readAsBytes());
+      }
+    } catch (e) {
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        _copied = true;
+      });
+    }
   }
 }

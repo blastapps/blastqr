@@ -844,4 +844,22 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get boost_brightness_subtitle =>
       'يجعل الشاشة أكثر سطوعًا أثناء عرض رموز QR';
+
+  @override
+  String get send_text => 'إرسال نص';
+
+  @override
+  String get paste => 'لصق';
+
+  @override
+  String get send_clipboard => 'إرسال الحافظة';
+
+  @override
+  String get clipboard_empty => 'الحافظة فارغة';
+
+  @override
+  String get clipboard_empty_msg => 'انسخ نصًا أو صورة لإرسالها.';
+
+  @override
+  String get type_or_paste_text => 'اكتب نصًا أو الصقه';
 }

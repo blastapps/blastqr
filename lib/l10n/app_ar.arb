@@ -290,5 +290,11 @@
   "keep_sending": "متابعة الإرسال",
   "screen_brightness_section": "سطوع الشاشة",
   "boost_brightness": "زيادة السطوع",
-  "boost_brightness_subtitle": "يجعل الشاشة أكثر سطوعًا أثناء عرض رموز QR"
+  "boost_brightness_subtitle": "يجعل الشاشة أكثر سطوعًا أثناء عرض رموز QR",
+  "send_text": "إرسال نص",
+  "paste": "لصق",
+  "send_clipboard": "إرسال الحافظة",
+  "clipboard_empty": "الحافظة فارغة",
+  "clipboard_empty_msg": "انسخ نصًا أو صورة لإرسالها.",
+  "type_or_paste_text": "اكتب نصًا أو الصقه"
 }

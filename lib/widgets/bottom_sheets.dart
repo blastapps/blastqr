@@ -344,13 +344,18 @@ Future<T?> showSheet<T>({
       ),
     );
   }
-  return showModalBottomSheet<T>(
+  // Our own controller, so pulling down on content scrolled to the top can
+  // drag the sheet too, not just the handle.
+  final controller = BottomSheet.createAnimationController(
+    Navigator.of(context),
+  );
+  final result = showModalBottomSheet<T>(
     context: context,
-    showDragHandle: true,
     backgroundColor: color,
     enableDrag: true,
     isScrollControlled: true,
     useSafeArea: true,
+    transitionAnimationController: controller,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(24),
@@ -366,10 +371,145 @@ Future<T?> showSheet<T>({
           MediaQuery.of(context).viewInsets.bottom +
               MediaQuery.of(context).viewPadding.bottom,
         ),
-        child: SingleChildScrollView(child: content),
+        child: _PullToDismiss(controller: controller, child: content),
       );
     },
   );
+  // The route doesn't dispose a controller it was given. Wait for the closing
+  // animation, if any, and for the route to let go of it.
+  void disposeAfterFrame() =>
+      WidgetsBinding.instance.addPostFrameCallback((_) => controller.dispose());
+  void disposeWhenClosed(AnimationStatus status) {
+    if (status != AnimationStatus.dismissed) return;
+    controller.removeStatusListener(disposeWhenClosed);
+    disposeAfterFrame();
+  }
+
+  result.whenComplete(() {
+    if (controller.isAnimating) {
+      controller.addStatusListener(disposeWhenClosed);
+    } else {
+      disposeAfterFrame();
+    }
+  });
+  return result;
+}
+
+/// Scrolls [child] under a drag handle, and moves the sheet with drags past
+/// the top of it, closing it like a drag on the handle would.
+class _PullToDismiss extends StatefulWidget {
+  const _PullToDismiss({required this.controller, required this.child});
+
+  final AnimationController controller;
+  final Widget child;
+
+  @override
+  State<_PullToDismiss> createState() => _PullToDismissState();
+}
+
+class _PullToDismissState extends State<_PullToDismiss> {
+  // The same as Material's sheet drag.
+  static const _minFlingVelocity = 700.0;
+  static const _closeThreshold = 0.5;
+
+  late final _physics = _SheetPullPhysics(this);
+
+  /// Whether a drag has moved the sheet off fully open.
+  bool _pulled = false;
+
+  AnimationController get _sheet => widget.controller;
+
+  /// Moves the sheet by as much of a drag by [offset] as it takes: down
+  /// while the content is at the top, and back up until fully open. Returns
+  /// the rest, for the content to scroll by.
+  double _pull(ScrollMetrics position, double offset) {
+    final height = context.size?.height;
+    if (height == null || height == 0) return offset;
+    final down = offset > 0 && position.pixels <= position.minScrollExtent;
+    final up = offset < 0 && _pulled;
+    if (!down && !up) return offset;
+    final before = _sheet.value;
+    _sheet.value = before - offset / height;
+    _pulled = _sheet.value < 1;
+    return offset - (before - _sheet.value) * height;
+  }
+
+  bool _onScrollEnd(ScrollEndNotification notification) {
+    if (!_pulled || notification.depth != 0) return false;
+    _pulled = false;
+    final velocity = notification.dragDetails?.primaryVelocity ?? 0;
+    if (velocity > _minFlingVelocity || _sheet.value < _closeThreshold) {
+      Navigator.of(context).pop();
+    } else {
+      _sheet.forward();
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return NotificationListener<ScrollEndNotification>(
+      onNotification: _onScrollEnd,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _DragHandle(),
+          Flexible(
+            child: SingleChildScrollView(
+              physics: _physics,
+              child: widget.child,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Clamping, as bouncing would take the pull instead of the sheet.
+class _SheetPullPhysics extends ClampingScrollPhysics {
+  const _SheetPullPhysics(this.sheet, {super.parent});
+
+  final _PullToDismissState sheet;
+
+  @override
+  _SheetPullPhysics applyTo(ScrollPhysics? ancestor) =>
+      _SheetPullPhysics(sheet, parent: buildParent(ancestor));
+
+  @override
+  double applyPhysicsToUserOffset(ScrollMetrics position, double offset) =>
+      super.applyPhysicsToUserOffset(position, sheet._pull(position, offset));
+
+  // No fling of the content when the sheet settles instead.
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) => sheet._pulled
+      ? null
+      : super.createBallisticSimulation(position, velocity);
+}
+
+/// Material's handle takes 48px, too much for short sheets.
+class _DragHandle extends StatelessWidget {
+  const _DragHandle();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 24,
+      child: Center(
+        child: Container(
+          width: 32,
+          height: 4,
+          decoration: BoxDecoration(
+            color: context.color.onSurfaceVariant.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _SheetContent extends StatelessWidget {

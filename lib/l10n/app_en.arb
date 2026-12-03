@@ -300,5 +300,11 @@
   "keep_sending": "Keep sending",
   "screen_brightness_section": "Screen brightness",
   "boost_brightness": "Boost brightness",
-  "boost_brightness_subtitle": "Makes the screen brighter while showing QR codes"
+  "boost_brightness_subtitle": "Makes the screen brighter while showing QR codes",
+  "send_text": "Send text",
+  "paste": "Paste",
+  "send_clipboard": "Send clipboard",
+  "clipboard_empty": "Clipboard is empty",
+  "clipboard_empty_msg": "Copy some text or an image to send it.",
+  "type_or_paste_text": "Type or paste text"
 }

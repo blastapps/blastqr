@@ -1511,6 +1511,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Makes the screen brighter while showing QR codes'**
   String get boost_brightness_subtitle;
+
+  /// No description provided for @send_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Send text'**
+  String get send_text;
+
+  /// No description provided for @paste.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste'**
+  String get paste;
+
+  /// No description provided for @send_clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Send clipboard'**
+  String get send_clipboard;
+
+  /// No description provided for @clipboard_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard is empty'**
+  String get clipboard_empty;
+
+  /// No description provided for @clipboard_empty_msg.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy some text or an image to send it.'**
+  String get clipboard_empty_msg;
+
+  /// No description provided for @type_or_paste_text.
+  ///
+  /// In en, this message translates to:
+  /// **'Type or paste text'**
+  String get type_or_paste_text;
 }
 
 class _AppLocalizationsDelegate

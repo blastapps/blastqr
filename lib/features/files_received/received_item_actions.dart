@@ -10,7 +10,6 @@ import 'package:blast_qr/features/files_received/widgets/qr_code_sheet.dart';
 import 'package:blast_qr/features/send/prepare_transfer.dart';
 import 'package:blast_qr/features/send/send_files.dart';
 import 'package:blast_qr/features/send/send_options.dart';
-import 'package:blast_qr/features/send/widgets/custom_password_sheet.dart';
 import 'package:blast_qr/features/send/widgets/hd_toggle.dart';
 import 'package:blast_qr/file_name_utils.dart';
 import 'package:blast_qr/l10n/extension.dart';
@@ -19,6 +18,7 @@ import 'package:blast_qr/platform_support.dart';
 import 'package:blast_qr/reveal_in_file_manager.dart';
 import 'package:blast_qr/widgets/bottom_sheets.dart';
 import 'package:blast_qr/widgets/centered_with_trailing.dart';
+import 'package:blast_qr/widgets/dotted_divider.dart';
 import 'package:blast_qr/widgets/file_list_selection.dart';
 import 'package:blast_qr/widgets/file_preview.dart';
 import 'package:flutter/material.dart';
@@ -133,31 +133,6 @@ mixin ReceivedItemActions<T extends StatefulWidget> on State<T> {
             child: FilesPreview(files: files, maxShown: showsHd ? 3 : 4),
           ),
           const SizedBox(height: 8),
-          SendTile(
-            onTap: () {
-              Navigator.of(context).pop();
-              _sendSelectedFiles(files, plainSend(compressMedia: !hd.value));
-            },
-          ),
-          SendEncryptedTile(
-            onTap: () {
-              Navigator.of(context).pop();
-              _sendSelectedFiles(
-                files,
-                encryptedSend(compressMedia: !hd.value),
-              );
-            },
-            onLongPress: () async {
-              Navigator.of(context).pop();
-              final password = await showCustomPasswordSheet(context);
-              if (password == null || !mounted) return;
-              _sendSelectedFiles(files, (
-                password: password,
-                fileName: null,
-                compressMedia: !hd.value,
-              ));
-            },
-          ),
           const DottedDivider(),
           if (!isDesktopOS)
             Builder(
@@ -207,6 +182,21 @@ mixin ReceivedItemActions<T extends StatefulWidget> on State<T> {
               color: context.color.primary,
             ),
             title: Text(context.l10n.delete),
+          ),
+          const DottedDivider(),
+          const SizedBox(height: 8),
+          SendButtons(
+            onSend: (mode) async {
+              Navigator.of(context).pop();
+              final options = await sendOptionsFor(
+                context,
+                mode,
+                compressMedia: !hd.value,
+              );
+              if (options != null && mounted) {
+                _sendSelectedFiles(files, options);
+              }
+            },
           ),
           const SizedBox(height: 8),
         ],

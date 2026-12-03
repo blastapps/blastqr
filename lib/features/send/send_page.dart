@@ -4,8 +4,10 @@ import 'dart:io';
 import 'package:blast_qr/acoustic_ack_listener.dart';
 import 'package:blast_qr/app_settings.dart';
 import 'package:blast_qr/color_scheme.dart';
+import 'package:blast_qr/features/send/clipboard_send.dart';
 import 'package:blast_qr/features/send/send_files.dart';
 import 'package:blast_qr/features/send/send_options.dart';
+import 'package:blast_qr/features/send/send_text_sheet.dart';
 import 'package:blast_qr/features/send/widgets/drop_zone.dart';
 import 'package:blast_qr/features/send/widgets/recent_files.dart';
 import 'package:blast_qr/features/settings/settings_page.dart';
@@ -96,21 +98,33 @@ class SendPageState extends State<SendPage> {
   /// The send buttons in the middle, or with recents the buttons at the top
   /// and the recents list right under them.
   Widget _buildPhoneBody() {
-    final buttons = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          _SendCard(
+    const inset = EdgeInsets.symmetric(horizontal: 16);
+    final buttons = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 8,
+      children: [
+        Padding(
+          padding: inset,
+          child: _SendCard(
             icon: HugeIcons.strokeRoundedFileAdd,
             title: context.l10n.send_file,
             subtitle: context.l10n.send_file_subtitle,
             onTap: _pickFileToEncode,
           ),
-          _photosCard(),
-        ],
-      ),
+        ),
+        Padding(
+          padding: inset,
+          child: _SendCard(
+            icon: HugeIcons.strokeRoundedImageAdd01,
+            title: context.l10n.send_picture,
+            subtitle: context.l10n.send_picture_subtitle,
+            flipIcon: true,
+            onTap: _pickMediaToEncode,
+          ),
+        ),
+        _additionalSendOptions(),
+      ],
     );
     if (_recentFiles.isEmpty) return Center(child: buttons);
     // The scaffold body's padding covers the app bar and the bottom tabs,
@@ -140,22 +154,46 @@ class SendPageState extends State<SendPage> {
     );
   }
 
-  /// The drop zone alone in the middle, or with recents the top two thirds
-  /// of the page and the recents list the rest.
-  Widget _photosCard() => _SendCard(
-    icon: HugeIcons.strokeRoundedImageAdd01,
-    title: context.l10n.send_picture,
-    subtitle: context.l10n.send_picture_subtitle,
-    flipIcon: true,
-    onTap: _pickMediaToEncode,
+  Widget _additionalSendOptions() => Padding(
+    padding: context.useDesktopLayout
+        ? EdgeInsets.zero
+        : const EdgeInsets.symmetric(horizontal: 16),
+    child: Row(
+      spacing: 8,
+      children: [
+        // Tablets and Android desktop mode keep the photo library, which the
+        // file picker can't always reach.
+        if (context.useDesktopLayout && !isDesktopOS)
+          Expanded(
+            child: _SmallSendCard(
+              icon: HugeIcons.strokeRoundedImageAdd01,
+              title: context.l10n.send_picture,
+              onTap: _pickMediaToEncode,
+            ),
+          ),
+        Expanded(
+          child: _SmallSendCard(
+            icon: HugeIcons.strokeRoundedText,
+            title: context.l10n.send_text,
+            onTap: _showTextSheet,
+          ),
+        ),
+        Expanded(
+          child: _SmallSendCard(
+            icon: HugeIcons.strokeRoundedClipboardPaste,
+            title: context.l10n.paste,
+            onTap: _showClipboardSheet,
+          ),
+        ),
+      ],
+    ),
   );
 
   Widget _buildDesktopBody() {
     final dropZone = DropZone(highlighted: _dragging, onTap: _pickFileToEncode);
-    // Tablets and Android desktop mode keep the photo library, which the
-    // file picker can't always reach.
-    final photos = [
-      if (!isDesktopOS) ...[const SizedBox(height: 8), _photosCard()],
+    final additionalOptions = [
+      const SizedBox(height: 8),
+      _additionalSendOptions(),
     ];
     final unsupported = Text(context.l10n.desktop_receive_unsupported);
     if (_recentFiles.isEmpty) {
@@ -172,7 +210,7 @@ class SendPageState extends State<SendPage> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     SizedBox(height: 280, child: dropZone),
-                    ...photos,
+                    ...additionalOptions,
                   ],
                 ),
               ),
@@ -201,7 +239,7 @@ class SendPageState extends State<SendPage> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(flex: 2, child: dropZone),
-              ...photos,
+              ...additionalOptions,
               const SizedBox(height: 24),
               Expanded(
                 child: RecentFilesList(
@@ -303,10 +341,13 @@ class SendPageState extends State<SendPage> {
   Future<void> _send(Future<List<FileWrapper>> files) async {
     final chosen = await chooseFilesAndSendOptions(context, files);
     if (chosen == null || !mounted) return;
+    await _sendChosen(chosen.files, chosen.options);
+  }
 
-    await sendFiles(context, chosen.files, chosen.options);
+  Future<void> _sendChosen(List<FileWrapper> files, SendOptions options) async {
+    await sendFiles(context, files, options);
     if (mounted) {
-      for (final fw in chosen.files) {
+      for (final fw in files) {
         _addRecentFile(fw);
       }
     }
@@ -333,6 +374,33 @@ class SendPageState extends State<SendPage> {
         }
       },
     );
+  }
+
+  Future<void> _showTextSheet() async {
+    final chosen = await chooseTextAndSendOptions(context);
+    if (chosen == null) return;
+    final files = await clipboardContentFiles(ClipboardText(chosen.text));
+    if (mounted) await _sendChosen(files, chosen.options);
+  }
+
+  Future<void> _showClipboardSheet() async {
+    final content = await readClipboard();
+    if (!mounted) return;
+    if (content == null) {
+      await showMessage(
+        context: context,
+        title: context.l10n.clipboard_empty,
+        message: context.l10n.clipboard_empty_msg,
+      );
+      return;
+    }
+    if (content case ClipboardFiles(:final files)) {
+      return _send(SynchronousFuture(files));
+    }
+    final options = await chooseClipboardSendOptions(context, content);
+    if (options == null || !mounted) return;
+    final files = await clipboardContentFiles(content);
+    if (mounted) await _sendChosen(files, options);
   }
 }
 
@@ -415,6 +483,68 @@ class _SendCard extends StatelessWidget {
                   : HugeIcons.strokeRoundedArrowRight01,
               color: context.color.onSurfaceVariant,
               size: 20,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SmallSendCard extends StatelessWidget {
+  const _SmallSendCard({
+    required this.icon,
+    required this.title,
+    required this.onTap,
+  });
+
+  final List<List<dynamic>> icon;
+  final String title;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(4);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return InkWell(
+      borderRadius: radius,
+      onTap: onTap,
+      // Ink rather than Container, so the tap ripple shows over the fill.
+      child: Ink(
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          border: Border.all(color: context.color.outline),
+          color: context.cardFill,
+          borderRadius: radius,
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 12,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: context.color.primary.withValues(
+                  alpha: isDark ? 0.25 : 0.1,
+                ),
+                borderRadius: BorderRadius.circular(4),
+              ),
+              child: HugeIcon(
+                icon: icon,
+                color: context.color.primary,
+                size: 20,
+              ),
+            ),
+            Flexible(
+              // Shrinks long translations to fit rather than overflowing.
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  title,
+                  style: pixelTextStyle.copyWith(fontSize: 22, height: 1),
+                  maxLines: 1,
+                ),
+              ),
             ),
           ],
         ),

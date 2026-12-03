@@ -829,4 +829,22 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get boost_brightness_subtitle =>
       'Deixa a tela mais brilhante enquanto mostra códigos QR';
+
+  @override
+  String get send_text => 'Enviar texto';
+
+  @override
+  String get paste => 'Colar';
+
+  @override
+  String get send_clipboard => 'Enviar área de transferência';
+
+  @override
+  String get clipboard_empty => 'A área de transferência está vazia';
+
+  @override
+  String get clipboard_empty_msg => 'Copie um texto ou uma imagem para enviar.';
+
+  @override
+  String get type_or_paste_text => 'Digite ou cole um texto';
 }

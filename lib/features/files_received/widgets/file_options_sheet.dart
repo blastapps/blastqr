@@ -4,12 +4,12 @@ import 'package:blast_qr/app_settings.dart';
 import 'package:blast_qr/color_scheme.dart';
 import 'package:blast_qr/features/send/prepare_transfer.dart';
 import 'package:blast_qr/features/send/send_options.dart';
-import 'package:blast_qr/features/send/widgets/custom_password_sheet.dart';
 import 'package:blast_qr/features/send/widgets/hd_toggle.dart';
 import 'package:blast_qr/l10n/extension.dart';
 import 'package:blast_qr/model/file_wrapper.dart';
 import 'package:blast_qr/widgets/bottom_sheets.dart';
 import 'package:blast_qr/widgets/centered_with_trailing.dart';
+import 'package:blast_qr/widgets/dotted_divider.dart';
 import 'package:blast_qr/widgets/file_preview.dart';
 import 'package:flutter/material.dart';
 import 'package:hugeicons/hugeicons.dart';
@@ -46,28 +46,6 @@ Future<void> showFileOptionsSheet(
               : null,
         ),
         const SizedBox(height: 8),
-        SendTile(
-          onTap: () {
-            Navigator.of(context).pop();
-            onSend(plainSend(compressMedia: !hd.value));
-          },
-        ),
-        SendEncryptedTile(
-          onTap: () {
-            Navigator.of(context).pop();
-            onSend(encryptedSend(compressMedia: !hd.value));
-          },
-          onLongPress: () async {
-            Navigator.of(context).pop();
-            final password = await showCustomPasswordSheet(context);
-            if (password == null || !context.mounted) return;
-            onSend((
-              password: password,
-              fileName: null,
-              compressMedia: !hd.value,
-            ));
-          },
-        ),
         const DottedDivider(),
         ListTile(
           onTap: onOpen,
@@ -131,6 +109,19 @@ Future<void> showFileOptionsSheet(
           ),
           title: Text(context.l10n.delete),
         ),
+        const DottedDivider(),
+        const SizedBox(height: 8),
+        SendButtons(
+          onSend: (mode) async {
+            Navigator.of(context).pop();
+            final options = await sendOptionsFor(
+              context,
+              mode,
+              compressMedia: !hd.value,
+            );
+            if (options != null && context.mounted) onSend(options);
+          },
+        ),
         const SizedBox(height: 8),
       ],
     ),
@@ -175,43 +166,4 @@ class _FilePreview extends StatelessWidget {
       ],
     );
   }
-}
-
-class DottedDivider extends StatelessWidget {
-  const DottedDivider({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      child: SizedBox(
-        height: 16,
-        width: double.infinity,
-        child: CustomPaint(
-          painter: _DottedLinePainter(color: Theme.of(context).dividerColor),
-        ),
-      ),
-    );
-  }
-}
-
-class _DottedLinePainter extends CustomPainter {
-  const _DottedLinePainter({required this.color});
-
-  final Color color;
-
-  static const _radius = 1.0;
-  static const _spacing = 8.0;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..color = color;
-    final y = size.height / 2;
-    for (var x = _radius; x < size.width; x += _spacing) {
-      canvas.drawCircle(Offset(x, y), _radius, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(_DottedLinePainter old) => old.color != color;
 }

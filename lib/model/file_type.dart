@@ -32,6 +32,7 @@ class FileType {
   final bool isAvifImage;
   final bool isWebpImage;
   final bool isHeifImage;
+  final bool isPlainText;
   final bool isEbook;
 
   FileType({required this.extension, required this.mimeType})
@@ -39,6 +40,7 @@ class FileType {
       isUnknown = mimeType == null,
       isAvifImage = mimeType == 'image/avif' || extension == 'avif',
       isWebpImage = mimeType == 'image/webp' || extension == 'webp',
+      isPlainText = mimeType == 'text/plain',
       isHeifImage =
           mimeType?.startsWith('image/hei') == true ||
           extension == 'heic' ||

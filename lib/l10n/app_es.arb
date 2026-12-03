@@ -235,5 +235,11 @@
   "keep_sending": "Seguir enviando",
   "screen_brightness_section": "Brillo de pantalla",
   "boost_brightness": "Aumentar brillo",
-  "boost_brightness_subtitle": "Hace la pantalla más brillante mientras muestra códigos QR"
+  "boost_brightness_subtitle": "Hace la pantalla más brillante mientras muestra códigos QR",
+  "send_text": "Enviar texto",
+  "paste": "Pegar",
+  "send_clipboard": "Enviar portapapeles",
+  "clipboard_empty": "El portapapeles está vacío",
+  "clipboard_empty_msg": "Copia texto o una imagen para enviarlo.",
+  "type_or_paste_text": "Escribe o pega texto"
 }

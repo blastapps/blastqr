@@ -6,6 +6,7 @@ list(APPEND FLUTTER_PLUGIN_LIST
   camera_desktop
   desktop_drop
   file_selector_windows
+  pasteboard
   permission_handler_windows
   record_windows
   screen_brightness_windows

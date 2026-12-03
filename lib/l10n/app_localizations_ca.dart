@@ -186,7 +186,7 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get help_message_4 =>
-      '- Les transferències de fitxers de blastQR funcionen completament sense connexió a internet.\n\n- La informació transferida NO està encriptada i pot ser llegida per qualsevol que tingui accés a la seqüència de codis QR, tret que s\'utilitzi la funció \'Enviar xifrat amb contrasenya\'. Eviteu utilitzar blastQR per transmetre informació sensible sense activar abans el xifratge i utilitzeu sempre contrasenyes segures.\n\n- A causa de la tecnologia utilitzada, les transferències de fitxers amb blastQR no són gaire ràpides per defecte. Tot i així, mostrar diversos codis alhora (botó de pantalla completa) i augmentar la \'Velocitat de reproducció\' a la Configuració pot augmentar molt la velocitat.\n\n- També pots utilitzar blastQR per escanejar codis QR normals.\n\n- blastQR és un projecte de codi obert. Pots trobar el codi font a:';
+      '- Les transferències de fitxers de blastQR funcionen completament sense connexió a internet.\n\n- La informació transferida NO està encriptada i pot ser llegida per qualsevol que tingui accés a la seqüència de codis QR, tret que s\'utilitzi la funció \'Envia xifrat amb contrasenya\'. Eviteu utilitzar blastQR per transmetre informació sensible sense activar abans el xifratge i utilitzeu sempre contrasenyes segures.\n\n- A causa de la tecnologia utilitzada, les transferències de fitxers amb blastQR no són gaire ràpides per defecte. Tot i així, mostrar diversos codis alhora (botó de pantalla completa) i augmentar la \'Velocitat de reproducció\' a la Configuració pot augmentar molt la velocitat.\n\n- També pots utilitzar blastQR per escanejar codis QR normals.\n\n- blastQR és un projecte de codi obert. Pots trobar el codi font a:';
 
   @override
   String get settings => 'Configuració';
@@ -490,7 +490,7 @@ class AppLocalizationsCa extends AppLocalizations {
       'Això s\'ha enviat amb una versió antiga de blastQR. Demana a qui ho envia que actualitzi l\'aplicació.';
 
   @override
-  String get send_encrypted => 'Enviar xifrat amb contrasenya';
+  String get send_encrypted => 'Envia xifrat amb contrasenya';
 
   @override
   String get receiving_encrypted => 'S\'està rebent un fitxer xifrat...';
@@ -835,4 +835,22 @@ class AppLocalizationsCa extends AppLocalizations {
   @override
   String get boost_brightness_subtitle =>
       'Fa la pantalla més brillant mentre mostra codis QR';
+
+  @override
+  String get send_text => 'Envia text';
+
+  @override
+  String get paste => 'Enganxa';
+
+  @override
+  String get send_clipboard => 'Envia el porta-retalls';
+
+  @override
+  String get clipboard_empty => 'El porta-retalls és buit';
+
+  @override
+  String get clipboard_empty_msg => 'Copia text o una imatge per enviar-lo.';
+
+  @override
+  String get type_or_paste_text => 'Escriu o enganxa text';
 }

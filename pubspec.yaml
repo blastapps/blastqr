@@ -52,6 +52,7 @@ dependencies:
   window_manager: ^0.5.2
   permission_handler: ^13.0.2
   screen_brightness: ^2.1.12
+  pasteboard: ^0.6.2
 
 dev_dependencies:
   flutter_test:

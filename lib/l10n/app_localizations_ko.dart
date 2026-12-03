@@ -804,4 +804,22 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get boost_brightness_subtitle => 'QR 코드를 보여주는 동안 화면을 더 밝게 합니다';
+
+  @override
+  String get send_text => '텍스트 보내기';
+
+  @override
+  String get paste => '붙여넣기';
+
+  @override
+  String get send_clipboard => '클립보드 보내기';
+
+  @override
+  String get clipboard_empty => '클립보드가 비어 있습니다';
+
+  @override
+  String get clipboard_empty_msg => '보낼 텍스트나 이미지를 복사하세요.';
+
+  @override
+  String get type_or_paste_text => '텍스트를 입력하거나 붙여넣으세요';
 }

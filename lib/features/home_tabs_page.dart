@@ -9,7 +9,6 @@ import 'package:blast_qr/features/send/send_options.dart';
 import 'package:blast_qr/features/send/send_page.dart';
 import 'package:blast_qr/features/settings/settings_page.dart';
 import 'package:blast_qr/file_badge_count.dart';
-import 'package:blast_qr/file_name_utils.dart';
 import 'package:blast_qr/l10n/extension.dart';
 import 'package:blast_qr/model/file_extension.dart';
 import 'package:blast_qr/nav_bar_visibility.dart';
@@ -103,7 +102,7 @@ class _HomeTabsPageState extends State<HomeTabsPage> {
           case SharedMediaType.text || SharedMediaType.url
               when !await _isSharedTextFile(item):
             if (item.path.isNotEmpty) {
-              files.add(await _writeSharedText(item.path, dir));
+              files.add(await writeSharedText(item.path, dir));
             }
           default:
             files.add(await takeSharedFile(item.path, dir));
@@ -125,20 +124,6 @@ class _HomeTabsPageState extends State<HomeTabsPage> {
     final file = File(item.path);
     final cache = await getTemporaryDirectory();
     return file.parent.path == cache.path && await file.exists();
-  }
-
-  Future<File> _writeSharedText(String text, Directory dir) async {
-    final firstLine = text.trim().split('\n').first;
-    var name = firstLine.replaceAll(RegExp(r'[^\w\- ]'), '').trim();
-    if (name.length > 40) name = name.substring(0, 40).trim();
-    if (name.isEmpty) name = 'text';
-    final fileName = uniqueFileName(
-      '$name.txt',
-      (candidate) => File('${dir.path}/$candidate').existsSync(),
-    );
-    final file = File('${dir.path}/$fileName');
-    await file.writeAsString(text);
-    return file;
   }
 
   @override

@@ -19,6 +19,7 @@ class BlastTextField extends StatefulWidget {
     this.maxLines = 1,
     this.style,
     this.textAlign,
+    this.multiline = false,
   });
 
   final TextEditingController? controller;
@@ -36,6 +37,7 @@ class BlastTextField extends StatefulWidget {
   final int? maxLines;
   final TextStyle? style;
   final TextAlign? textAlign;
+  final bool multiline;
 
   @override
   State<BlastTextField> createState() => _BlastTextFieldState();
@@ -68,22 +70,28 @@ class _BlastTextFieldState extends State<BlastTextField> {
       },
       controller: widget.controller,
       obscureText: widget.obscureText && !_obscureTextIsVisible,
-      keyboardType: widget.keyboardType,
-      textInputAction: widget.textInputAction,
+      keyboardType: widget.multiline
+          ? TextInputType.multiline
+          : widget.keyboardType,
+      textInputAction: widget.multiline
+          ? TextInputAction.newline
+          : widget.textInputAction,
       onSubmitted: widget.onSubmitted,
       autofillHints: widget.autofillHints,
       autofocus: widget.autofocus,
       scrollPadding: widget.scrollPadding ?? const EdgeInsets.all(20),
       minLines: widget.minLines,
-      maxLines: widget.maxLines,
+      maxLines: widget.multiline && widget.maxLines == 1
+          ? null
+          : widget.maxLines,
       style: widget.style,
       textAlign: widget.textAlign ?? TextAlign.start,
       decoration: InputDecoration(
         contentPadding: EdgeInsetsDirectional.fromSTEB(
           widget.textAlign == TextAlign.center ? 48 : 12,
-          0,
+          widget.multiline ? 12 : 0,
           8,
-          0,
+          widget.multiline ? 12 : 0,
         ),
         hintText: widget.hintText,
         hintStyle: _hintStyle,
@@ -106,29 +114,26 @@ class _BlastTextFieldState extends State<BlastTextField> {
     return Focus(
       canRequestFocus: false,
       descendantsAreFocusable: false,
-      child:
-          widget.obscureText
-              ? IconButton(
-                icon: Icon(
-                  _obscureTextIsVisible
-                      ? Icons.visibility_off
-                      : Icons.visibility,
-                ),
-                onPressed: () {
-                  setState(() {
-                    _obscureTextIsVisible = !_obscureTextIsVisible;
-                  });
-                },
-              )
-              : IconButton(
-                icon: const Icon(Icons.clear),
-                onPressed: () {
-                  widget.controller?.clear();
-                  setState(() {
-                    _hasText = false;
-                  });
-                },
+      child: widget.obscureText
+          ? IconButton(
+              icon: Icon(
+                _obscureTextIsVisible ? Icons.visibility_off : Icons.visibility,
               ),
+              onPressed: () {
+                setState(() {
+                  _obscureTextIsVisible = !_obscureTextIsVisible;
+                });
+              },
+            )
+          : IconButton(
+              icon: const Icon(Icons.clear),
+              onPressed: () {
+                widget.controller?.clear();
+                setState(() {
+                  _hasText = false;
+                });
+              },
+            ),
     );
   }
 }

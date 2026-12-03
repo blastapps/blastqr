@@ -11,6 +11,7 @@ import 'package:blast_qr/l10n/extension.dart';
 import 'package:blast_qr/model/file_wrapper.dart';
 import 'package:blast_qr/widgets/bottom_sheets.dart';
 import 'package:blast_qr/widgets/centered_with_trailing.dart';
+import 'package:blast_qr/widgets/dotted_divider.dart';
 import 'package:blast_qr/widgets/file_preview.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -31,6 +32,32 @@ SendOptions encryptedSend({String? fileName, required bool compressMedia}) => (
   fileName: fileName,
   compressMedia: compressMedia,
 );
+
+enum SendMode { plain, encrypted, customPassword }
+
+/// The options to send with in [mode], asking for the password if it's a
+/// custom one. Null if the user cancelled.
+Future<SendOptions?> sendOptionsFor(
+  BuildContext context,
+  SendMode mode, {
+  String? fileName,
+  required bool compressMedia,
+}) async {
+  switch (mode) {
+    case SendMode.plain:
+      return (password: null, fileName: fileName, compressMedia: compressMedia);
+    case SendMode.encrypted:
+      return encryptedSend(fileName: fileName, compressMedia: compressMedia);
+    case SendMode.customPassword:
+      final password = await showCustomPasswordSheet(context);
+      if (password == null) return null;
+      return (
+        password: password,
+        fileName: fileName,
+        compressMedia: compressMedia,
+      );
+  }
+}
 
 typedef ChosenSend = ({List<FileWrapper> files, SendOptions options});
 
@@ -54,19 +81,19 @@ Future<ChosenSend?> chooseFilesAndSendOptions(
     case _TooLarge(:final message):
       await showFileTooLarge(context, message);
       return null;
-    case _Chosen(:final files, :final options, customPassword: false):
-      return (files: files, options: options);
-    case _Chosen(:final files, :final options):
-      final password = await showCustomPasswordSheet(context);
-      if (password == null) return null;
-      return (
-        files: files,
-        options: (
-          password: password,
-          fileName: options.fileName,
-          compressMedia: options.compressMedia,
-        ),
+    case _Chosen(
+      :final files,
+      :final mode,
+      :final fileName,
+      :final compressMedia,
+    ):
+      final options = await sendOptionsFor(
+        context,
+        mode,
+        fileName: fileName,
+        compressMedia: compressMedia,
       );
+      return options == null ? null : (files: files, options: options);
   }
 }
 
@@ -82,11 +109,17 @@ Future<SendOptions?> chooseSendOptions(
 sealed class _SheetResult {}
 
 final class _Chosen implements _SheetResult {
-  const _Chosen(this.files, this.options, {required this.customPassword});
+  const _Chosen(
+    this.files,
+    this.mode, {
+    required this.fileName,
+    required this.compressMedia,
+  });
 
   final List<FileWrapper> files;
-  final SendOptions options;
-  final bool customPassword;
+  final SendMode mode;
+  final String? fileName;
+  final bool compressMedia;
 }
 
 final class _TooLarge implements _SheetResult {
@@ -146,8 +179,14 @@ class _SendSheetState extends State<_SendSheet> {
       } else {
         return SendOptionsBody(
           files: files,
-          onChosen: (options, {customPassword = false}) =>
-              _close(_Chosen(files, options, customPassword: customPassword)),
+          onChosen: (mode, {fileName, required compressMedia}) => _close(
+            _Chosen(
+              files,
+              mode,
+              fileName: fileName,
+              compressMedia: compressMedia,
+            ),
+          ),
         );
       }
     }
@@ -177,7 +216,12 @@ class SendOptionsBody extends StatefulWidget {
   });
 
   final List<FileWrapper> files;
-  final void Function(SendOptions options, {bool customPassword}) onChosen;
+  final void Function(
+    SendMode mode, {
+    String? fileName,
+    required bool compressMedia,
+  })
+  onChosen;
 
   @override
   State<SendOptionsBody> createState() => _SendOptionsBodyState();
@@ -206,9 +250,6 @@ class _SendOptionsBodyState extends State<SendOptionsBody> {
     if (typed.isEmpty || typed == original) return null;
     return sanitizeFileName(typed);
   }
-
-  void _close(SendOptions options, {bool customPassword = false}) =>
-      widget.onChosen(options, customPassword: customPassword);
 
   @override
   Widget build(BuildContext context) {
@@ -265,22 +306,14 @@ class _SendOptionsBodyState extends State<SendOptionsBody> {
           SendEstimate(files: widget.files, hd: _hd),
         ],
         const SizedBox(height: 8),
-        SendTile(
-          onTap: () => _close((
-            password: null,
+        const DottedDivider(),
+        const SizedBox(height: 8),
+        SendButtons(
+          onSend: (mode) => widget.onChosen(
+            mode,
             fileName: _fileName,
             compressMedia: !_hd.value,
-          )),
-        ),
-        SendEncryptedTile(
-          onTap: () => _close(
-            encryptedSend(fileName: _fileName, compressMedia: !_hd.value),
           ),
-          onLongPress: () => _close((
-            password: null,
-            fileName: _fileName,
-            compressMedia: !_hd.value,
-          ), customPassword: true),
         ),
         const SizedBox(height: 8),
       ],
@@ -288,40 +321,80 @@ class _SendOptionsBodyState extends State<SendOptionsBody> {
   }
 }
 
-class SendTile extends StatelessWidget {
-  const SendTile({super.key, required this.onTap});
+/// Send encrypted (long press for a custom password) and send. Disabled
+/// while [onSend] is null.
+class SendButtons extends StatelessWidget {
+  const SendButtons({super.key, required this.onSend});
 
-  final VoidCallback onTap;
+  final void Function(SendMode mode)? onSend;
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      onTap: onTap,
-      leading: HugeIcon(
-        icon: HugeIcons.strokeRoundedSent02,
-        color: context.color.primary,
-      ),
-      title: Text(context.l10n.send),
+    final onSend = this.onSend;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _SendEncryptedButton(
+          onTap: onSend == null ? null : () => onSend(SendMode.encrypted),
+          onLongPress: onSend == null
+              ? null
+              : () => onSend(SendMode.customPassword),
+        ),
+        const SizedBox(height: 4),
+        _SendButton(
+          onTap: onSend == null ? null : () => onSend(SendMode.plain),
+        ),
+      ],
     );
   }
 }
 
-class SendEncryptedTile extends StatelessWidget {
-  const SendEncryptedTile({super.key, required this.onTap, this.onLongPress});
+class _SendButton extends StatelessWidget {
+  const _SendButton({required this.onTap});
 
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      child: ElevatedButton(
+        onPressed: onTap,
+        child: Row(
+          spacing: 8,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const HugeIcon(icon: HugeIcons.strokeRoundedSent02),
+            Text(context.l10n.send),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SendEncryptedButton extends StatelessWidget {
+  const _SendEncryptedButton({required this.onTap, this.onLongPress});
+
+  final VoidCallback? onTap;
   final VoidCallback? onLongPress;
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      onTap: onTap,
-      onLongPress: onLongPress,
-      leading: HugeIcon(
-        icon: HugeIcons.strokeRoundedSquareLock02,
-        color: context.color.primary,
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
+      child: OutlinedButton(
+        onPressed: onTap,
+        onLongPress: onLongPress,
+        child: Row(
+          spacing: 8,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            const HugeIcon(icon: HugeIcons.strokeRoundedSquareLock02),
+            Text(context.l10n.send_encrypted),
+          ],
+        ),
       ),
-      title: Text(context.l10n.send_encrypted),
     );
   }
 }

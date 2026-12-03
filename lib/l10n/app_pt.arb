@@ -300,5 +300,11 @@
   "keep_sending": "Continua enviando",
   "screen_brightness_section": "Brilho da tela",
   "boost_brightness": "Aumentar brilho",
-  "boost_brightness_subtitle": "Deixa a tela mais brilhante enquanto mostra códigos QR"
+  "boost_brightness_subtitle": "Deixa a tela mais brilhante enquanto mostra códigos QR",
+  "send_text": "Enviar texto",
+  "paste": "Colar",
+  "send_clipboard": "Enviar área de transferência",
+  "clipboard_empty": "A área de transferência está vazia",
+  "clipboard_empty_msg": "Copie um texto ou uma imagem para enviar.",
+  "type_or_paste_text": "Digite ou cole um texto"
 }

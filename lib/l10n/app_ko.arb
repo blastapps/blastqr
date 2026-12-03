@@ -235,5 +235,11 @@
   "keep_sending": "계속 보내기",
   "screen_brightness_section": "화면 밝기",
   "boost_brightness": "밝기 높이기",
-  "boost_brightness_subtitle": "QR 코드를 보여주는 동안 화면을 더 밝게 합니다"
+  "boost_brightness_subtitle": "QR 코드를 보여주는 동안 화면을 더 밝게 합니다",
+  "send_text": "텍스트 보내기",
+  "paste": "붙여넣기",
+  "send_clipboard": "클립보드 보내기",
+  "clipboard_empty": "클립보드가 비어 있습니다",
+  "clipboard_empty_msg": "보낼 텍스트나 이미지를 복사하세요.",
+  "type_or_paste_text": "텍스트를 입력하거나 붙여넣으세요"
 }
