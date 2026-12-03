@@ -427,7 +427,10 @@ class AppLocalizationsCa extends AppLocalizations {
 
   @override
   String get camera_resolution_hint =>
-      '\"VeryHigh\" és el valor recomanat per al millor rendiment a la majoria de dispositius';
+      'Les resolucions més altes detecten els codis de manera més fiable, però poden alentir l\'escaneig';
+
+  @override
+  String get resolution_max => 'Màxima';
 
   @override
   String get error => 'Error';

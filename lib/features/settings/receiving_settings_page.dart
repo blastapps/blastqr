@@ -3,10 +3,10 @@ import 'dart:io';
 import 'package:blast_qr/app_preferences.dart';
 import 'package:blast_qr/app_settings.dart';
 import 'package:blast_qr/color_scheme.dart';
-import 'package:blast_qr/extensions/string_extension.dart';
 import 'package:blast_qr/features/scan/scan_camera.dart';
 import 'package:blast_qr/features/settings/debug_page.dart';
 import 'package:blast_qr/features/settings/widgets/setting_group_title.dart';
+import 'package:blast_qr/l10n/app_localizations.dart';
 import 'package:blast_qr/l10n/extension.dart';
 import 'package:blast_qr/platform_support.dart';
 import 'package:blast_qr/widgets/bottom_sheets.dart';
@@ -27,6 +27,18 @@ const _zoomLevels = [1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0];
 
 String _zoomLabel(double zoom) =>
     '${zoom == zoom.roundToDouble() ? zoom.toInt() : zoom}x';
+
+/// The nominal size the camera plugin asks for. Max is whatever the device
+/// supports.
+String _resolutionLabel(AppLocalizations l10n, ResolutionPreset preset) =>
+    switch (preset) {
+      ResolutionPreset.low => '240p',
+      ResolutionPreset.medium => '480p',
+      ResolutionPreset.high => '720p',
+      ResolutionPreset.veryHigh => '1080p',
+      ResolutionPreset.ultraHigh => '4K',
+      ResolutionPreset.max => l10n.resolution_max,
+    };
 
 class _ReceivingSettingsPageState extends State<ReceivingSettingsPage> {
   @override
@@ -62,22 +74,21 @@ class _ReceivingSettingsPageState extends State<ReceivingSettingsPage> {
                   ),
                   title: Text(context.l10n.camera_resolution),
                   subtitle: Text(
-                    appSettings.cameraResolution.name.capitalize(),
+                    _resolutionLabel(
+                      context.l10n,
+                      appSettings.cameraResolution,
+                    ),
                   ),
                   onTap: () {
-                    showPickerSheet(
+                    showStopSliderSheet(
                       context,
-                      selectedItemIndex: appSettings.cameraResolution.index,
                       title: context.l10n.camera_resolution,
                       message: context.l10n.camera_resolution_hint,
-                      items: ResolutionPreset.values
-                          .map((r) => r.name.capitalize())
-                          .toList(),
-                      onItemTap: (index) {
-                        appSettings.updateCameraResolution(
-                          ResolutionPreset.values[index],
-                        );
-                      },
+                      stops: ResolutionPreset.values,
+                      value: appSettings.cameraResolution,
+                      defaultValue: AppPreferences.defaultCameraResolution,
+                      label: (r) => _resolutionLabel(context.l10n, r),
+                      onConfirm: appSettings.updateCameraResolution,
                     );
                   },
                 );
@@ -94,17 +105,15 @@ class _ReceivingSettingsPageState extends State<ReceivingSettingsPage> {
                     title: Text(context.l10n.camera_zoom),
                     subtitle: Text(_zoomLabel(state.cameraZoom)),
                     onTap: () {
-                      showPickerSheet(
+                      showStopSliderSheet(
                         context,
-                        selectedItemIndex: _zoomLevels.indexOf(
-                          state.cameraZoom,
-                        ),
                         title: context.l10n.camera_zoom,
                         message: context.l10n.camera_zoom_hint,
-                        items: _zoomLevels.map(_zoomLabel).toList(),
-                        onItemTap: (index) {
-                          state.updateCameraZoom(_zoomLevels[index]);
-                        },
+                        stops: _zoomLevels,
+                        value: state.cameraZoom,
+                        defaultValue: AppPreferences.defaultCameraZoom,
+                        label: _zoomLabel,
+                        onConfirm: state.updateCameraZoom,
                       );
                     },
                   );
@@ -424,13 +433,15 @@ class _FrameRateSettingState extends State<_FrameRateSetting> {
           ),
           title: Text(context.l10n.camera_fps),
           subtitle: Text(_label(context, settings.cameraFps, rates)),
-          onTap: () => showPickerSheet(
+          onTap: () => showStopSliderSheet(
             context,
             title: context.l10n.camera_fps,
             message: context.l10n.camera_fps_hint,
-            selectedItemIndex: options.indexOf(settings.cameraFps),
-            items: [for (final fps in options) _label(context, fps, rates)],
-            onItemTap: (i) => settings.updateCameraFps(options[i]),
+            stops: options,
+            value: settings.cameraFps,
+            defaultValue: null,
+            label: (fps) => _label(context, fps, rates),
+            onConfirm: settings.updateCameraFps,
           ),
         );
       },

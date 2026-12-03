@@ -139,15 +139,14 @@ class _SendSettingsPageState extends State<SendSettingsPage> {
                 subtitle: Text('${state.maxCodes}'),
                 onTap: () {
                   const options = AppPreferences.maxCodesOptions;
-                  showSliderSheet(
+                  showStopSliderSheet(
                     context,
                     title: context.l10n.max_codes,
                     message: context.l10n.max_codes_hint,
-                    value: state.maxCodes,
-                    min: options.first,
-                    max: options.last,
                     stops: options,
+                    value: state.maxCodes,
                     defaultValue: AppPreferences.defaultMaxCodes,
+                    label: (n) => '$n',
                     onConfirm: state.updateMaxCodes,
                   );
                 },

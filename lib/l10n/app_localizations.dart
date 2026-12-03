@@ -837,8 +837,14 @@ abstract class AppLocalizations {
   /// No description provided for @camera_resolution_hint.
   ///
   /// In en, this message translates to:
-  /// **'Most devices will perform better with this setting set to \"VeryHigh\"'**
+  /// **'Higher resolutions detect codes more reliably, but may slow down scanning'**
   String get camera_resolution_hint;
+
+  /// No description provided for @resolution_max.
+  ///
+  /// In en, this message translates to:
+  /// **'Max'**
+  String get resolution_max;
 
   /// No description provided for @error.
   ///

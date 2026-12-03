@@ -421,7 +421,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get camera_resolution_hint =>
-      'A maioria dos aparelhos terá um desempenho melhor com essa opção definida como \"VeryHigh\"';
+      'Resoluções mais altas detectam os códigos com mais confiabilidade, mas podem deixar a leitura mais lenta';
+
+  @override
+  String get resolution_max => 'Máxima';
 
   @override
   String get error => 'Erro';

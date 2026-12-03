@@ -422,7 +422,10 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get camera_resolution_hint =>
-      'Большинство устройств будут работать лучше, если установить параметр на «Очень высокое»';
+      'Более высокое разрешение надёжнее распознаёт коды, но может замедлить сканирование';
+
+  @override
+  String get resolution_max => 'Максимальное';
 
   @override
   String get error => 'Ошибка';

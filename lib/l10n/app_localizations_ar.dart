@@ -428,7 +428,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get camera_resolution_hint =>
-      'ستعمل معظم الأجهزة بشكل أفضل عند ضبط هذا الإعداد على \"VeryHigh\"';
+      'تكتشف الدقة الأعلى الرموز بشكل أكثر موثوقية، لكنها قد تبطئ المسح';
+
+  @override
+  String get resolution_max => 'قصوى';
 
   @override
   String get error => 'خطأ';

@@ -420,7 +420,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get camera_resolution_hint =>
-      'Most devices will perform better with this setting set to \"VeryHigh\"';
+      'Higher resolutions detect codes more reliably, but may slow down scanning';
+
+  @override
+  String get resolution_max => 'Max';
 
   @override
   String get error => 'Error';

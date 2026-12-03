@@ -408,7 +408,10 @@ class AppLocalizationsKo extends AppLocalizations {
 
   @override
   String get camera_resolution_hint =>
-      '대부분의 기기는 이 설정을 \"VeryHigh\"로 설정하면 더 잘 작동합니다';
+      '해상도가 높을수록 코드를 더 안정적으로 인식하지만 스캔 속도가 느려질 수 있습니다';
+
+  @override
+  String get resolution_max => '최대';
 
   @override
   String get error => '오류';
