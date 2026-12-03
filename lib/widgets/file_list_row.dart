@@ -1,4 +1,5 @@
 import 'package:blast_qr/color_scheme.dart';
+import 'package:blast_qr/widgets/favorite_toggle.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -17,6 +18,8 @@ class FileListRow extends StatelessWidget {
     required this.onTap,
     this.onLongPress,
     this.onSecondaryTap,
+    this.favorite,
+    this.onFavoriteToggle,
     this.margin = const EdgeInsets.symmetric(horizontal: 8),
   });
 
@@ -24,6 +27,7 @@ class FileListRow extends StatelessWidget {
   static const iconSize = 22.0;
   static const _dateWidth = 170.0;
   static const _sizeWidth = 72.0;
+  static const _favoriteWidth = 28.0;
 
   /// The date column only shows when this much is left for the name.
   static const _minNameWidth = 200.0;
@@ -41,6 +45,10 @@ class FileListRow extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
   final VoidCallback? onSecondaryTap;
+
+  /// Shows a heart after the size when [onFavoriteToggle] is set.
+  final bool? favorite;
+  final VoidCallback? onFavoriteToggle;
   final EdgeInsetsGeometry margin;
 
   @override
@@ -51,6 +59,7 @@ class FileListRow extends StatelessWidget {
         ? context.color.onPrimary.withValues(alpha: 0.85)
         : context.color.onSurfaceVariant;
     final secondaryStyle = TextStyle(fontSize: 13, color: secondaryColor);
+    final hasFavorite = onFavoriteToggle != null;
     return Padding(
       padding: margin,
       child: GestureDetector(
@@ -83,7 +92,8 @@ class FileListRow extends StatelessWidget {
                                 _minNameWidth +
                                 _dateWidth +
                                 _sizeWidth +
-                                3 * spacing;
+                                3 * spacing +
+                                (hasFavorite ? _favoriteWidth + spacing : 0);
                     return Row(
                       spacing: spacing,
                       children: [
@@ -115,6 +125,13 @@ class FileListRow extends StatelessWidget {
                             style: secondaryStyle,
                           ),
                         ),
+                        if (hasFavorite)
+                          FavoriteToggle(
+                            favorite: favorite ?? false,
+                            onToggle: onFavoriteToggle!,
+                            color: secondaryColor,
+                            compact: true,
+                          ),
                       ],
                     );
                   },

@@ -29,6 +29,10 @@ sealed class ReceivedItem extends ReceivedRow {
   Widget thumbnail(BuildContext context, double size);
   String title(BuildContext context);
   String get sizeLabel;
+
+  /// Names the item in the saved favorites. A file name, as files
+  /// keep it when they move between folders.
+  String get favoriteKey;
 }
 
 class ReceivedFile extends ReceivedItem {
@@ -61,6 +65,9 @@ class ReceivedFile extends ReceivedItem {
 
   @override
   String get sizeLabel => file.sizeInkB;
+
+  @override
+  String get favoriteKey => file.name;
 }
 
 class ReceivedQrCode extends ReceivedItem {
@@ -89,6 +96,9 @@ class ReceivedQrCode extends ReceivedItem {
 
   @override
   String get sizeLabel => code.sizeLabel;
+
+  @override
+  String get favoriteKey => 'qr/${code.file.uri.pathSegments.last}';
 }
 
 /// Puts a [DateHeader] before each day of [items] (newest first), with

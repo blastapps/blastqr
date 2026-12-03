@@ -54,6 +54,7 @@ class AppPreferences {
   static VideoQuality? _videoQuality;
   static bool? _showInFilesApp;
   static bool? _boostBrightness;
+  static Set<String> _favoriteFiles = {};
 
   static Locale? get locale => _localeId == null ? null : Locale(_localeId!);
   static ThemeMode get theme => _theme ?? ThemeMode.system;
@@ -85,6 +86,7 @@ class AppPreferences {
   static VideoQuality get videoQuality => _videoQuality ?? defaultVideoQuality;
   static bool get showInFilesApp => _showInFilesApp ?? false;
   static bool get boostBrightness => _boostBrightness ?? true;
+  static Set<String> get favoriteFiles => _favoriteFiles;
 
   static Future<void> setLocale(String? localeId) async {
     if (localeId == null) {
@@ -255,6 +257,12 @@ class AppPreferences {
     _showInFilesApp = value;
   }
 
+  static Future<void> setFavoriteFiles(Set<String> value) async {
+    _favoriteFiles = value;
+    SharedPreferences sp = await SharedPreferences.getInstance();
+    sp.setStringList('favoriteFiles', value.toList());
+  }
+
   static Future<void> read() async {
     SharedPreferences sp = await SharedPreferences.getInstance();
     _localeId = sp.getString('locale_id');
@@ -291,5 +299,6 @@ class AppPreferences {
         VideoQuality.values.asNameMap()[sp.getString('videoQuality')] ??
         defaultVideoQuality;
     _showInFilesApp = sp.getBool('showInFilesApp') ?? false;
+    _favoriteFiles = {...?sp.getStringList('favoriteFiles')};
   }
 }

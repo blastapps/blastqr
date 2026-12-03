@@ -713,6 +713,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get filter_qr => 'QR';
 
   @override
+  String get filter_favorites => 'Favorites';
+
+  @override
+  String get add_favorite => 'Add to favorites';
+
+  @override
+  String get remove_favorite => 'Remove from favorites';
+
+  @override
   String scanned_at(String date) {
     return 'Scanned at $date';
   }

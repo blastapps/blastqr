@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:blast_qr/app_preferences.dart';
 import 'package:blast_qr/app_settings.dart';
 import 'package:blast_qr/color_scheme.dart';
 import 'package:blast_qr/features/files_received/received_item_actions.dart';
@@ -40,6 +41,7 @@ class _FilesPageState extends State<FilesPage>
   List<ReceivedItem> _items = [];
   bool _isLoading = true;
   ReceivedFilter _selectedFilter = ReceivedFilter.all;
+  bool _favoritesOnly = false;
   late final _selection = FileListSelection<ReceivedItem>(() => _filteredItems)
     ..addListener(_onSelectionChanged);
   late final AppSettings _appSettings;
@@ -134,10 +136,38 @@ class _FilesPageState extends State<FilesPage>
       ...qrCodes.map(ReceivedQrCode.new),
     ]..sort((l, r) => r.date.compareTo(l.date));
     _isLoading = false;
+    _pruneFavorites();
     if (!mounted) return;
     // The items are new, so the old selection no longer matches.
     _selection.clear();
     setState(() {});
+  }
+
+  /// Forgets favorites whose files were deleted.
+  void _pruneFavorites() {
+    final favorites = AppPreferences.favoriteFiles;
+    final kept = favorites.intersection({
+      for (final item in _items) item.favoriteKey,
+    });
+    if (kept.length != favorites.length) AppPreferences.setFavoriteFiles(kept);
+    if (kept.isEmpty) _favoritesOnly = false;
+  }
+
+  bool _isFavorite(ReceivedItem item) =>
+      AppPreferences.favoriteFiles.contains(item.favoriteKey);
+
+  void _toggleFavorite(ReceivedItem item) {
+    final favorites = AppPreferences.favoriteFiles;
+    final key = item.favoriteKey;
+    final updated = favorites.contains(key)
+        ? favorites.difference({key})
+        : {...favorites, key};
+    AppPreferences.setFavoriteFiles(updated);
+    setState(() {
+      if (updated.isEmpty) _favoritesOnly = false;
+    });
+    // Unfavoriting can hide items that were selected.
+    if (_favoritesOnly) _selection.clear();
   }
 
   /// Null for a file another app deleted or moved while loading.
@@ -149,9 +179,14 @@ class _FilesPageState extends State<FilesPage>
     }
   }
 
-  List<ReceivedItem> get _filteredItems => _selectedFilter == ReceivedFilter.all
-      ? _items
-      : _items.where((item) => item.filter == _selectedFilter).toList();
+  List<ReceivedItem> get _filteredItems => _items
+      .where(
+        (item) =>
+            (_selectedFilter == ReceivedFilter.all ||
+                item.filter == _selectedFilter) &&
+            (!_favoritesOnly || _isFavorite(item)),
+      )
+      .toList();
 
   String _formatDateHeader(DateHeader header) {
     if (header.isOlder) return context.l10n.older;
@@ -192,6 +227,22 @@ class _FilesPageState extends State<FilesPage>
       child: Row(
         spacing: 8,
         children: [
+          if (AppPreferences.favoriteFiles.isNotEmpty)
+            BlastChip(
+              avatar: Icon(
+                _favoritesOnly ? Icons.favorite : Icons.favorite_border,
+                color: _favoritesOnly
+                    ? context.color.onPrimary
+                    : context.color.onSurface,
+                size: 14,
+              ),
+              label: Text(context.l10n.filter_favorites),
+              selected: _favoritesOnly,
+              onSelected: (selected) {
+                setState(() => _favoritesOnly = selected);
+                _selection.clear();
+              },
+            ),
           for (final filter in ReceivedFilter.values)
             if (available.contains(filter))
               BlastChip(
@@ -226,6 +277,8 @@ class _FilesPageState extends State<FilesPage>
             onTap: () => _selection.tap(item, openItems),
             onLongPress: () => _selection.longPress(item),
             onSecondaryTap: () => _selection.secondaryTap(item, openItems),
+            favorite: _isFavorite(item),
+            onFavoriteToggle: () => _toggleFavorite(item),
           );
         },
       ),
@@ -255,6 +308,8 @@ class _FilesPageState extends State<FilesPage>
             isSelected: _selection.contains(item),
             onTap: () => _onTapItem(item),
             onLongPress: () => _selection.add(item),
+            favorite: _isFavorite(item),
+            onFavoriteToggle: () => _toggleFavorite(item),
           ),
         },
         childCount: rows.length,

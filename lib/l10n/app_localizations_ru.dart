@@ -717,6 +717,15 @@ class AppLocalizationsRu extends AppLocalizations {
   String get filter_qr => 'QR';
 
   @override
+  String get filter_favorites => 'Избранное';
+
+  @override
+  String get add_favorite => 'Добавить в избранное';
+
+  @override
+  String get remove_favorite => 'Удалить из избранного';
+
+  @override
   String scanned_at(String date) {
     return 'Сканирован $date';
   }

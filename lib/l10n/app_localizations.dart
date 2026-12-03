@@ -1326,6 +1326,24 @@ abstract class AppLocalizations {
   /// **'QR'**
   String get filter_qr;
 
+  /// No description provided for @filter_favorites.
+  ///
+  /// In en, this message translates to:
+  /// **'Favorites'**
+  String get filter_favorites;
+
+  /// No description provided for @add_favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to favorites'**
+  String get add_favorite;
+
+  /// No description provided for @remove_favorite.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from favorites'**
+  String get remove_favorite;
+
   /// No description provided for @scanned_at.
   ///
   /// In en, this message translates to:

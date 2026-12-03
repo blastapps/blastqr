@@ -693,6 +693,15 @@ class AppLocalizationsKo extends AppLocalizations {
   String get filter_qr => 'QR';
 
   @override
+  String get filter_favorites => '즐겨찾기';
+
+  @override
+  String get add_favorite => '즐겨찾기에 추가';
+
+  @override
+  String get remove_favorite => '즐겨찾기에서 삭제';
+
+  @override
   String scanned_at(String date) {
     return '$date에 스캔함';
   }

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:blast_qr/app_preferences.dart';
 import 'package:blast_qr/app_settings.dart';
 import 'package:blast_qr/color_scheme.dart';
 import 'package:blast_qr/features/files_received/received_items.dart';
@@ -288,6 +289,14 @@ mixin ReceivedItemActions<T extends StatefulWidget> on State<T> {
         throw Exception('File with that name already exists.');
       }
       await file.rename(newPath);
+      final favorites = AppPreferences.favoriteFiles;
+      final oldName = File(path).uri.pathSegments.last;
+      if (favorites.contains(oldName)) {
+        await AppPreferences.setFavoriteFiles({
+          ...favorites.difference({oldName}),
+          File(newPath).uri.pathSegments.last,
+        });
+      }
       await reloadItems();
     } catch (error) {
       if (mounted) _showError(error);

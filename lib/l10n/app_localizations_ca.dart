@@ -721,6 +721,15 @@ class AppLocalizationsCa extends AppLocalizations {
   String get filter_qr => 'QR';
 
   @override
+  String get filter_favorites => 'Preferits';
+
+  @override
+  String get add_favorite => 'Afegeix als preferits';
+
+  @override
+  String get remove_favorite => 'Treu dels preferits';
+
+  @override
   String scanned_at(String date) {
     return 'Escanejat el $date';
   }

@@ -731,6 +731,15 @@ class AppLocalizationsAr extends AppLocalizations {
   String get filter_qr => 'QR';
 
   @override
+  String get filter_favorites => 'المفضلة';
+
+  @override
+  String get add_favorite => 'إضافة إلى المفضلة';
+
+  @override
+  String get remove_favorite => 'إزالة من المفضلة';
+
+  @override
   String scanned_at(String date) {
     return 'تم المسح في $date';
   }

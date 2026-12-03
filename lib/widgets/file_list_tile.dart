@@ -1,4 +1,5 @@
 import 'package:blast_qr/color_scheme.dart';
+import 'package:blast_qr/widgets/favorite_toggle.dart';
 import 'package:flutter/material.dart';
 
 /// A phone list tile for a file: a thumbnail that shows a checkmark when
@@ -13,6 +14,8 @@ class FileListTile extends StatelessWidget {
     required this.isSelected,
     required this.onTap,
     required this.onLongPress,
+    this.favorite,
+    this.onFavoriteToggle,
   });
 
   /// Size for [thumbnail].
@@ -26,12 +29,20 @@ class FileListTile extends StatelessWidget {
   final VoidCallback onTap;
   final VoidCallback onLongPress;
 
+  /// Shows a heart at the end when [onFavoriteToggle] is set.
+  final bool? favorite;
+  final VoidCallback? onFavoriteToggle;
+
   @override
   Widget build(BuildContext context) {
     return ListTile(
       selected: isSelecting && isSelected,
       onTap: onTap,
       onLongPress: onLongPress,
+      // Less end padding so the heart sits near the edge.
+      contentPadding: onFavoriteToggle == null
+          ? null
+          : const EdgeInsetsDirectional.only(start: 16, end: 4),
       leading: Stack(
         children: [
           Container(
@@ -69,6 +80,13 @@ class FileListTile extends StatelessWidget {
       ),
       title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
       subtitle: Text(subtitle),
+      trailing: onFavoriteToggle == null
+          ? null
+          : FavoriteToggle(
+              favorite: favorite ?? false,
+              onToggle: onFavoriteToggle!,
+              color: context.color.onSurfaceVariant,
+            ),
     );
   }
 }
