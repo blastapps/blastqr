@@ -541,7 +541,7 @@ class _SmallSendCard extends StatelessWidget {
                 fit: BoxFit.scaleDown,
                 child: Text(
                   title,
-                  style: pixelTextStyle.copyWith(fontSize: 22, height: 1),
+                  style: pixelTextStyle.copyWith(fontSize: 20, height: 1),
                   maxLines: 1,
                 ),
               ),
