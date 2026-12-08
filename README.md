@@ -199,7 +199,7 @@ Translations are standard Flutter `.arb` files in `lib/l10n/`. To add a language
 
 ## How does blastQR differ from other QR code file transfer projects?
 
-Sending files over QR codes isn't a new idea. blastQR tries to improve on this idea by providing better ease of use with a native app that runs entirely on your device, the ability to password-encrypt transfers, and increased speeds compared to other QR code solutions.
+Sending files over QR codes isn't a new idea. blastQR tries to improve on it by providing the ease of use of a native app that runs entirely on your device, the ability to password-encrypt transfers, and increased speeds compared to other QR code solutions.
 
 ## App Store and Play Store publishing
 
