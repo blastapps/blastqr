@@ -1,0 +1,3 @@
+- You can now mark received files as favorites and filter by favorited files
+- Added options to send text and send data from clipboard
+- Tweaked some UI elements
