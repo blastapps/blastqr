@@ -347,16 +347,29 @@ jobs:
             exit 1
           fi
 
+      # Matches F-Droid's Debian buildserver, which must rebuild these APKs
+      # byte for byte.
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Install Flutter
         run: |
           git clone --depth 1 --branch "$FLUTTER_VERSION" \
             https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
           echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+
+      # The C++ plugin libraries' build IDs hash the NDK's path, so it must
+      # match F-Droid's SDK location.
+      - name: Move the Android SDK to F-Droid's path
+        run: |
+          old=$ANDROID_HOME
+          sudo mv "$old" /opt/android-sdk
+          for v in ANDROID_HOME ANDROID_SDK_ROOT ANDROID_NDK ANDROID_NDK_HOME ANDROID_NDK_LATEST_HOME ANDROID_NDK_ROOT; do
+            val=${!v}
+            if [ -n "$val" ]; then echo "$v=${val/#$old//opt/android-sdk}" >> "$GITHUB_ENV"; fi
+          done
 
       # Flutter gives build hooks (the Rust libraries) the NDK from
       # ANDROID_NDK_HOME, which on the runner is an older NDK that links with
@@ -367,6 +380,17 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;$ndk" >/dev/null
           test -x "$ANDROID_HOME/ndk/$ndk/toolchains/llvm/prebuilt/linux-x86_64/bin/clang"
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/$ndk" >> "$GITHUB_ENV"
+
+      # The Rust libraries embed source paths under $HOME, which differs on
+      # F-Droid. Flutter doesn't pass RUSTFLAGS to build hooks, so use cargo's
+      # config. The F-Droid recipe writes the same file.
+      - name: Remap home paths in Rust libraries
+        run: |
+          mkdir -p ~/.cargo
+          cat >> ~/.cargo/config.toml <<EOF
+          [build]
+          rustflags = ["--remap-path-prefix=$HOME/.cargo=/cargo", "--remap-path-prefix=$HOME/.rustup=/rustup"]
+          EOF
 
       - name: Write signing key
         env:
@@ -383,15 +407,20 @@ jobs:
           keyPassword=$KEY_PASSWORD
           EOF
 
+      # The split APKs are built like F-Droid's recipe does, which then only
+      # has to move the source to this checkout's path to reproduce them.
       - name: Build
+        env:
+          PUB_CACHE: ${{ github.workspace }}/.pub-cache
         run: |
           flutter --disable-analytics
-          flutter pub get
+          flutter pub get --enforce-lockfile
+          name="blastqr-${GITHUB_REF_NAME//\//-}-android"
+          for abi in arm64-v8a:android-arm64 x86_64:android-x64; do
+            flutter build apk --release --split-per-abi --target-platform="${abi#*:}"
+            cp "build/app/outputs/flutter-apk/app-${abi%%:*}-release.apk" "$name-${abi%%:*}.apk"
+          done
           flutter build appbundle --release
-          flutter build apk --release
-          apk="blastqr-${GITHUB_REF_NAME//\//-}-android.apk"
-          cp build/app/outputs/flutter-apk/app-release.apk "$apk"
-          echo "APK=$apk" >> "$GITHUB_ENV"
 
       - name: Check native libraries are 16 KB aligned
         run: |
@@ -412,7 +441,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: android-apk
-          path: ${{ env.APK }}
+          path: blastqr-*-android-*.apk
 
       # Play only accepts draft releases until the app has passed its first
       # review; switch status to completed after that.
@@ -580,7 +609,8 @@ jobs:
               ("Android", links(
                   ("F-Droid", "https://f-droid.org/packages/dev.blastapps.blastqr"),
                   ("Google Play", "https://play.google.com/store/apps/details?id=dev.blastapps.blastqr"),
-                  ("APK", app("android.apk")),
+                  ("APK arm64", app("android-arm64-v8a.apk")),
+                  ("APK x86_64", app("android-x86_64.apk")),
               ), ""),
               ("iOS", links(("App Store", "https://apps.apple.com/app/id6831422458")), ""),
               ("macOS", links(
