@@ -519,7 +519,7 @@ class _SmallSendCard extends StatelessWidget {
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          spacing: 12,
+          spacing: 9,
           children: [
             Container(
               padding: const EdgeInsets.all(5),
