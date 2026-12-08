@@ -21,15 +21,15 @@
 </details>
 </div>
 
-## Introduction
+# Introduction
 
-blastQR is a fully open-source file transfer app and protocol that works completely offline. Data is transferred through sequences of QR codes displayed on a sender device and scanned by a receiver device's camera. It uses [RaptorQ](https://github.com/cberner/raptorq) codes so the receiver can recover the file from any sufficiently large subset of frames.
+blastQR is a file transfer application that lets you send files and data offline, without any kind of wireless connection: no Wi-Fi, Bluetooth or cell towers. Simply drop a file and it gets sent as a sequence of QR codes shown on your screen that one or multiple other devices can scan to receive the data without passing through the Internet.
 
-It's fast enough for everyday picture and file transfers when using compression and multiple QR codes. It can be used during internet outages or digital blackouts and files can be broadcast on a large screen for multiple devices to receive. Transfers can optionally be password-encrypted.
+It can be particularly useful during internet outages and it's also fast enough for everyday document, ebook, picture and small file transfers for example between a laptop and a smartphone. Files can also be broadcast on a large screen for multiple devices to receive. Transfers can optionally be password-encrypted to prevent malicious actors from reading them even if they have captured the QR codes.
 
-The protocol is an open specification so that other software can freely implement support for sending and receiving blastQR transfers.
+blastQR is fully open-source, written in Flutter and Rust and currently available for Linux, Android, iOS, macOS and Windows. Additionally, the protocol is an open specification so that other software can freely implement support for sending and receiving blastQR transfers.
 
-Written in Flutter and Rust and currently available for Linux, Android, iOS, macOS and Windows.
+[Use cases](#use-cases) | [Features](#features) | [Documentation](docs/README.md) | [Development](#development) | [Speed Benchmarks](#real-world-benchmarks)
 
 ## Downloads
 
@@ -40,31 +40,65 @@ Downloads for all platforms are on the **[latest release page](https://codeberg.
 <sub>Scan to open the downloads page</sub>
 </p>
 
+## Use cases
+- A quick way to send files from your phone to your laptop or vice versa, if files are not too big. Simple documents, PDFs, ebooks, .env, secret files, a few screenshots or photos. All of those are quite practical and fast to transfer.
+- **Broadcast to multiple devices:** Share information by broadcasting on a large screen so multiple devices can receive data without requiring an internet connection.
+- **Skip firewalls and network blocks**: Some networks block file sharing through LocalSend or similar methods. blastQR can be a useful solution for those cases.
+- **Sensitive information:** Transfer files without relying on cloud services or network infrastructure. Always enable password encryption for sensitive data and ensure that the devices involved are not compromised.
+- **Air-gapped systems**: Transfer files between devices without connecting them to a network.
+
 ## Features
 
-- **Works fully offline:** No internet, Wi-Fi, Bluetooth or servers. Your data stays offline.
-- **One-to-many distribution:** Share the same file with multiple devices simultaneously using a single blastQR broadcast.
-- **Cross-platform:** Android, iOS, macOS, Linux and Windows, plus a command-line tool that can send from a terminal, even over SSH.
+- **Fully offline:** No internet, Wi-Fi, Bluetooth, servers or cell towers involved. Your data is transferred completely offline.
 - **Password encryption:** You can optionally encrypt files with an auto-generated password or a custom one.
+- **Cross-platform:** Android, iOS, macOS, Linux and Windows are supported and there's also a command-line tool that can send from a terminal, even over SSH.
+- **One-to-many distribution:** Share the same file with multiple devices simultaneously using a single blastQR broadcast.
 - **Media compression:** blastQR supports lossy image compression and video transcoding for quicker transfers.
 - **Multiple codes on screen:** Shows multiple QR codes at once for higher speed. With 12 codes at 60 fps, transfers peak at around 1.7 MB/s.
 - **Send multiple files in one go:** They're zipped into one transfer and unpacked into separate files on the receiver.
 - **Sound feedback:** The receiver plays a short tone when it has the whole file, and the sender stops automatically when it hears it.
-- **Start scanning at any point:**  No need to catch every code, just keep the camera on the screen until it's done. Blurry or missed codes don't matter.
+- **Start scanning at any point:** No need to catch every code, just keep the camera on the screen until it's done. Blurry or missed codes don't matter.
 - **Regular QR scanner:** You can also scan normal QR codes and save them.
 - **Built-in file manager**
 
-*Windows can only send transfers for now, because the app has no camera support there.
+### Command-line tool
+Use it to send files from the command-line. Even from SSH. Check [How to use blastQR](/docs/README.md#using-the-command-line-tool) for the full documentation.
 
-## Use cases
-- **Regular file transfers:** At the speeds blastQR enables you can use it for regular file transfers as long as the files are not too big.
-- **Broadcast to multiple devices:** Share information by broadcasting on a large screen so multiple devices can receive data without requiring an internet connection.
-- **Skip firewalls and network blocks**: Some networks bloc file sharing through LocalSend or similar methods. blastQR can be a useful solution for those cases.
-- **Sensitive information:** Transfer files without relying on cloud services or network infrastructure. Always enable password encryption for sensitive data and ensure that the devices involved are not compromised.
-- **Air-gapped systems**: Transfer files between devices without connecting them to a network.
+Install it with [Homebrew](https://brew.sh):
+
+```sh
+brew install blastapps/tap/blastqr
+```
+
+Example usage:
+```sh
+blastqr report.pdf
+blastqr photos/*            # several files
+blastqr -e secrets.txt      # encrypt with a generated password
+blastqr -c 4 --fps 30 a.zip # 4 codes at once, 30 frames per second
+pbpaste | blastqr           # send the clipboard (macOS)
+```
+
+> [!NOTE]
+> Most terminals draw the codes with simple Unicode characters, which limits speed a lot, so only small files are practical there. Alternatives like Kitty, Ghostty, iTerm2 and WezTerm can draw much denser codes as images at high frame rates, reaching speeds similar to the app.
+
+### Password encryption
+
+Without encryption, anyone who can see or record the QR codes can read the file.
+
+With "Send password-encrypted" in the app, or `blastqr -e`, the file and its name are encrypted, and a recording of the codes is useless without the password.
+
+> [!WARNING]
+> - Don't show the password where a camera could record it.
+> - A weak custom password can be guessed from a recording.
+> - Encryption only protects the transfer. Once received, the file is saved decrypted like any other file.
+> - Information about the file size is currently not encrypted and can be seen.
+
+Files are encrypted with ChaCha20-Poly1305, and the key is derived from the password with Argon2id. Generated passwords are 12 random [Crockford Base32](https://www.crockford.com/base32.html) characters (60 bits), like `7K3M-Q9TX-2HVD`.
 
 ## Real-world benchmarks
 
+Currently reaching speeds of **1.7 MB/s** when the sender shows 12 codes simultaneously at 60 fps.
 By default, senders play the sequence at 25 fps, and receivers run their camera at 60 fps if available, otherwise 30 fps. Some devices support 120 fps or more, so tuning these settings and the number of QR codes on screen can give much higher speeds.
 
 | Codes on screen | Sender FPS | iPhone 17 | Galaxy S22 | Galaxy S10e |
@@ -80,72 +114,17 @@ Each test sent a 2.6 MB file and each result is the best of 4 attempts. The came
 
 Videos:
 <details>
-<summary>iPhone 17, 6 codes 60FPS - 1 MB/s</summary>
+<summary>iPhone 17, 6 codes 60 fps - 1 MB/s</summary>
 <video src="https://github.com/user-attachments/assets/4d1b6e2b-4303-4983-87fe-4ee483b9078e" controls width="360"></video>
 </details>
 
 <details>
-<summary>iPhone 17, 8 codes 60FPS - 1.4 MB/s</summary>
+<summary>iPhone 17, 8 codes 60 fps - 1.4 MB/s</summary>
 <video src="https://github.com/user-attachments/assets/ac253f4d-a613-4e65-9b2c-4960c29ab9e6" controls width="360"></video>
 </details>
 
-## Command-line tool
 
-The `blastqr` command-line tool is a small Rust program that sends files from a terminal. It shows the QR code sequence in the terminal window, and you scan it with the app. Receiving is not supported.
-
-> [!NOTE]
-> Most terminals draw the codes with simple Unicode characters, which limits speed a lot, so only small files are practical there. Alternatives like Kitty, Ghostty, iTerm2 and WezTerm can draw much denser codes as images at high frame rates, reaching speeds similar to the app.
-
-Install it with [Homebrew](https://brew.sh):
-
-```sh
-brew install blastapps/tap/blastqr
-```
-
-Then send one or more files:
-
-```sh
-blastqr report.pdf
-blastqr photos/*            # several files
-blastqr -e secrets.txt      # encrypt with a generated password
-blastqr -c 4 --fps 30 a.zip # 4 codes at once, 30 frames per second
-pbpaste | blastqr           # send the clipboard (macOS)
-pg_dump mydb | blastqr --name mydb.sql
-blastqr -                   # type or paste text, then Ctrl-D
-```
-
-While it runs, ↑/↓ change the speed and q quits. With `-e`, space shows the hidden password for 10 seconds.
-Run `blastqr --help` for all options, or see [cli/README.md](cli/README.md).
-
-## Encryption
-
-Without encryption, anyone who can see or record the QR codes can read the file.
-
-With "Send password-encrypted" in the app, or `blastqr -e`, the file and its name are encrypted, and a recording of the codes is useless without the password.
-
-> [!WARNING]
-> - Don't show the password where a camera could record it.
-> - A weak custom password can be guessed from a recording.
-> - Encryption only protects the transfer. Once received, the file is saved decrypted like any other file.
-> - Information about the file size is currently not encrypted and can be seen.
-
-Files are encrypted with ChaCha20-Poly1305, and the key is derived from the password with Argon2id. Generated passwords are 12 random [Crockford Base32](https://www.crockford.com/base32.html) characters (60 bits), like `7K3M-Q9TX-2HVD`.
-
-## Protocol
-
-The transfer format is documented in [docs/protocol.md](docs/protocol.md).
-
-## Verifying the Android APK
-
-The APKs on the release page and on Obtainium can be checked with AppVerifier.
-
-> [!WARNING]
-> This only applies to the release page and Obtainium. Google Play builds are signed by Google and have a different fingerprint.
-
-```
-dev.blastapps.blastqr
-60:E3:A6:C0:63:1D:C3:A0:0C:78:E4:C9:E4:89:B3:03:4F:A9:7D:49:D0:B9:3E:CF:56:B2:33:A8:C3:DD:F6:83
-```
+# Development
 
 ## Building from source
 
@@ -167,35 +146,41 @@ RaptorQ comes from the [raptorq_flutter](https://pub.dev/packages/raptorq_flutte
 
 `flutter test` runs the tests. It builds the native libraries for your computer first, which takes a while the first time.
 
-## Translations
+## Verifying the Android APK
 
-The app is available in the following languages:
+The APKs on the release page and on Obtainium can be checked with AppVerifier.
+
+> [!WARNING]
+> This only applies to the release page and Obtainium. Google Play builds are signed by Google and have a different fingerprint.
+
+```
+dev.blastapps.blastqr
+60:E3:A6:C0:63:1D:C3:A0:0C:78:E4:C9:E4:89:B3:03:4F:A9:7D:49:D0:B9:3E:CF:56:B2:33:A8:C3:DD:F6:83
+```
+
+# Contributing
+
+Most of the help needed right now is letting more people know about blastQR. If you found this app useful let others around you know about it. The more people, the more useful it gets :)
+
+Code contributions are also more than welcome. Feel free to discuss your ideas in the issues section on this repo and contribute code. We will follow [Godot's contribution rules](https://contributing.godotengine.org/en/latest/development/contribution_rules.html) for now. Here are some things we need help with:
+- Writing a webapp compatible with blastQR that can scan and send from a single offline html file.
+- Rewriting the Rust CLI tool.
+
+## Translations
+Help is also needed with translations.
+The app is currently available in the following languages:
 
 - Arabic
 - Catalan
 - English
 - Korean
+- Português (Brasil)
 - Spanish
 - Russian (thanks to @okbuddy)
 
-Contributions to translations are very welcome! 
 Translations are standard Flutter `.arb` files in `lib/l10n/`. To add a language, copy `app_en.arb`, translate the values and send it over. You can open an Issue, make a PR or send an email.
 
-## AI use disclosure
-
-I started this project in 2025 as a tool for my own use, and the core of it was written without AI. Later I used Claude Code to improve it a lot and get it to a state where I'm happy to make it public.
-
-I don't consider the app "vibe coded", and I plan to keep developing it together with the open-source community. The exception is the command-line tool, which was largely written by AI, since I don't have much experience building command-line tools.
-
-## License
-
-blastQR is licensed under the [GNU Affero General Public License v3.0](LICENSE) or any later version.
-
-Bundled third-party components keep their own licenses:
-
-- [Jersey 25](https://github.com/scfried/soft-type-jersey) font, SIL Open Font License 1.1 ([fonts/Jersey25/OFL.txt](fonts/Jersey25/OFL.txt))
-- [raptorq](https://github.com/cberner/raptorq) crate, Apache License 2.0 ([assets/licenses/raptorq.txt](assets/licenses/raptorq.txt))
-- [argon2](https://github.com/RustCrypto/password-hashes) and [chacha20poly1305](https://github.com/RustCrypto/AEADs) crates, MIT or Apache License 2.0
+# About
 
 ## Acknowledgments
 
@@ -209,15 +194,29 @@ Bundled third-party components keep their own licenses:
 
 - [txqr](https://github.com/divan/txqr): data transfer over animated QR codes
 - [libcimbar](https://github.com/sz3/libcimbar): high-density color barcodes for file transfer
-- [qrs](https://github.com/qifi-dev/qrs): Stream data through multiple QRCodes 
+- [qrs](https://github.com/qifi-dev/qrs): Stream data through multiple QRCodes
 - [decimen](https://github.com/bashalarmistalt/decimen-optical-transfer): fountain-coded QR file transfer
 
-## Why another QR code file transfer project?
+## How does blastQR differ from other QR code file transfer projects?
 
-Sending files over QR codes isn't a new idea, but most of the tools I tried were web apps hosted on a server, which defeats the point of a truly offline, air-gapped transfer. blastQR is a native app that runs entirely on your device. It also adds password encryption and a completion tone that stops the sender automatically, neither of which I'd seen elsewhere.
+Sending files over QR codes isn't a new idea. blastQR tries to improve on this idea by providing better ease of use with a native app that runs entirely on your device, the ability to password-encrypt transfers, and increased speeds compared to other QR code solutions.
 
 ## App Store and Play Store publishing
 
 blastQR is published on the App Store and Play Store by [Blast Studio Inc.](https://blastapps.dev), an independent app development studio based in Seoul, Korea.
 
 The store versions are built from the tagged releases in this repository.
+
+## Author's AI use disclosure
+
+blastQR is not "vibe coded" software but rather developed with AI as an assistant (up until now Claude Code). The parts in the current codebase that were completely generated by AI are: The Rust CLI tool, most of the unit tests, and the Arabic, Spanish, Korean translations.
+
+## Licensing & Acknowledgements
+
+blastQR is licensed under the [GNU Affero General Public License v3.0](LICENSE) or any later version.
+
+Bundled third-party components keep their own licenses:
+
+- [Jersey 25](https://github.com/scfried/soft-type-jersey) font, SIL Open Font License 1.1 ([fonts/Jersey25/OFL.txt](fonts/Jersey25/OFL.txt))
+- [raptorq](https://github.com/cberner/raptorq) crate, Apache License 2.0 ([assets/licenses/raptorq.txt](assets/licenses/raptorq.txt))
+- [argon2](https://github.com/RustCrypto/password-hashes) and [chacha20poly1305](https://github.com/RustCrypto/AEADs) crates, MIT or Apache License 2.0
