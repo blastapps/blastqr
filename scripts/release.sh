@@ -53,7 +53,10 @@ perl -pi -e "s/^version: .*/version: $version+$build/" pubspec.yaml
 perl -pi -e "s/^version = \".*\"/version = \"$version\"/ if 1 .. /^\\[dependencies\\]/" cli/Cargo.toml
 (cd cli && cargo update --workspace --offline -q)
 
-changelog="fastlane/metadata/android/en-US/changelogs/$build.txt"
+# F-Droid looks up release notes by versionCode, which is build * 10 + ABI
+# (2 for arm64-v8a, 3 for x86_64), so the notes are written for both.
+changelogs=fastlane/metadata/android/en-US/changelogs
+changelog="$changelogs/${build}2.txt"
 if [ -n "$notes" ]; then
   printf '%s\n' "$notes" > "$changelog"
 else
@@ -69,8 +72,9 @@ fi
 if [ "$(wc -c < "$changelog")" -gt 500 ]; then
   echo "Warning: F-Droid cuts release notes off after 500 characters." >&2
 fi
+cp "$changelog" "$changelogs/${build}3.txt"
 
-git add pubspec.yaml cli/Cargo.toml cli/Cargo.lock "$changelog"
+git add pubspec.yaml cli/Cargo.toml cli/Cargo.lock "$changelog" "$changelogs/${build}3.txt"
 git commit -q -m "Release $tag"
 git tag -a "$tag" -F "$changelog"
 
